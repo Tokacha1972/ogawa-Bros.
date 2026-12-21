@@ -104,41 +104,62 @@
             min-height: 110vh;
             padding: 20px 0 80px;
         }
-        /* スマホ横向き時の全画面レイアウト */
-        @media (orientation: landscape) and (max-height: 520px) {
-            body:not(.exit-mode) {
-                justify-content: flex-start;
-                background-color: #000;
-            }
-            body:not(.exit-mode) #game-wrapper {
-                width: 100vw;
-                height: 100dvh;
-                max-width: none;
-                max-height: none;
-                border: none;
-                border-radius: 0;
-                aspect-ratio: auto;
-            }
-            body:not(.exit-mode) #touch-controls {
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                max-width: none;
-                margin-top: 0;
-                padding: 8px 16px max(env(safe-area-inset-bottom, 8px), 8px);
-                pointer-events: none;
-                z-index: 40;
-            }
-            body:not(.exit-mode) #touch-controls .dpad-zone,
-            body:not(.exit-mode) #touch-controls > div:last-child {
-                pointer-events: auto;
-            }
-            body:not(.exit-mode) .touch-btn {
-                width: 58px;
-                height: 58px;
-                background: rgba(255, 255, 255, 0.18);
-            }
+        /* 手動で強制的に横向き全画面表示にするクラス */
+        body.force-landscape {
+            justify-content: flex-start;
+            background-color: #000;
+        }
+        body.force-landscape #game-wrapper {
+            width: 100vw;
+            height: 100dvh;
+            max-width: none;
+            max-height: none;
+            border: none;
+            border-radius: 0;
+            aspect-ratio: auto;
+        }
+        body.force-landscape #touch-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: none;
+            margin-top: 0;
+            padding: 8px 16px max(env(safe-area-inset-bottom, 8px), 8px);
+            pointer-events: none;
+            z-index: 40;
+        }
+        body.force-landscape #touch-controls .dpad-zone,
+        body.force-landscape #touch-controls > div:last-child {
+            pointer-events: auto;
+        }
+        body.force-landscape .touch-btn {
+            width: 58px;
+            height: 58px;
+            background: rgba(255, 255, 255, 0.18);
+        }
+        /* 手動で縦向き通常表示に固定するクラス */
+        body.force-portrait {
+            justify-content: center;
+            background-color: #111827;
+        }
+        body.force-portrait #game-wrapper {
+            width: 100%;
+            max-width: 960px;
+            aspect-ratio: 16 / 9;
+            max-height: 68dvh;
+            border: 4px solid #374151;
+            border-radius: 12px;
+        }
+        body.force-portrait #touch-controls {
+            position: static;
+            padding: 12px 16px;
+            pointer-events: auto;
+        }
+        body.force-portrait .touch-btn {
+            width: 64px;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.22);
         }
     </style>
 </head>
@@ -167,15 +188,20 @@
                 <span id="hud-time">300</span>
             </div>
             <div class="flex flex-col items-end">
-                <span class="text-yellow-300">ライフ</span>
+                <span class="text-yellow-300">残機</span>
                 <span id="hud-lives">♥×3</span>
             </div>
         </div>
 
-        <!-- ミュートボタン -->
-        <button id="mute-btn" class="absolute top-2 right-2 sm:top-12 sm:right-4 z-30 bg-black/50 hover:bg-black/70 border border-white/50 rounded-full w-9 h-9 flex items-center justify-center text-sm transition" title="サウンド切替">
-            🔊
-        </button>
+        <!-- ミュートボタン & 縦横切替ボタン -->
+        <div class="absolute top-2 right-2 sm:top-12 sm:right-4 z-30 flex gap-2">
+            <button id="orient-btn" class="bg-black/50 hover:bg-black/70 border border-white/50 rounded-full px-3 h-9 flex items-center justify-center text-xs sm:text-sm font-bold text-white transition" title="縦画面・横画面切替">
+                🔄 横画面
+            </button>
+            <button id="mute-btn" class="bg-black/50 hover:bg-black/70 border border-white/50 rounded-full w-9 h-9 flex items-center justify-center text-sm transition" title="サウンド切替">
+                🔊
+            </button>
+        </div>
 
         <!-- タイトル画面 -->
         <div id="title-screen" class="absolute inset-0 flex flex-col items-center justify-center bg-black/40 z-20 p-4 text-center">
@@ -336,6 +362,7 @@
         const timeEl = document.getElementById('hud-time');
         const livesEl = document.getElementById('hud-lives');
         const muteBtn = document.getElementById('mute-btn');
+        const orientBtn = document.getElementById('orient-btn');
         const titleScreen = document.getElementById('title-screen');
         const overlayScreen = document.getElementById('overlay-screen');
         const overlayTitle = document.getElementById('overlay-title');
@@ -459,6 +486,35 @@
             muteBtn.textContent = isMuted ? '🔇' : '🔊';
         });
 
+        // 画面の向き（縦・横）の手動切替と固定
+        let currentOrientation = 'landscape';
+        function applyOrientation(mode) {
+            currentOrientation = mode;
+            if (mode === 'landscape') {
+                document.body.classList.add('force-landscape');
+                document.body.classList.remove('force-portrait');
+                orientBtn.textContent = '🔄 縦画面へ';
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => {});
+                }
+            } else {
+                document.body.classList.add('force-portrait');
+                document.body.classList.remove('force-landscape');
+                orientBtn.textContent = '🔄 横画面へ';
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('portrait').catch(() => {});
+                }
+            }
+        }
+        // 起動時は横向き全画面レイアウトで固定
+        applyOrientation('landscape');
+
+        orientBtn.addEventListener('click', () => {
+            sound.init();
+            const nextMode = currentOrientation === 'landscape' ? 'portrait' : 'landscape';
+            applyOrientation(nextMode);
+        });
+
         // ゲーム状態
         let gameState = 'TITLE'; // TITLE, PLAYING, CLEAR, GAMEOVER
         let stageIndex = 0;
@@ -512,12 +568,12 @@
                     "........................C.C.C...................................S.......................................",
                     "...................BB?BB.....BB?BB.....................BBBB...BB?BB.....................................",
                     ".........................................?...?.....................................C.C.C................",
-                    ".........?....B?B.................B?B....................................BBBB...........................F",
-                    "............................................E...E...............................E.......................F",
-                    "............................T..........GGGGGGGGGGG..........T.........T.................................F",
-                    "......E....E...T...E...E....T....E......................E...T....E....T...E...E...E...E.........K.......F",
-                    "GGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
-                    "GGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+                    ".........?....B?B.................B?B....................................BBBB................F..........",
+                    "............................................E...E...............................E............F..........",
+                    "............................T..........GGGGGGGGGGG..........T.........T......................F..........",
+                    "......E....E...T...E...E....T....E......................E...T....E....T...E...E...E...E......F.....K....",
+                    "GGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+                    "GGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
                 ]
             }
         ];
@@ -676,6 +732,7 @@
                     overlayTitle.className = 'text-3xl sm:text-5xl text-green-400 mb-4';
                     overlayMsg.textContent = `おめでとう！ 最終スコア: ${score}`;
                     retryBtn.textContent = 'もう一度あそぶ';
+                    overlayExitBtn.classList.remove('hidden');
                 }
             }, 900);
         }
