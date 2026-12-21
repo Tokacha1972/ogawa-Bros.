@@ -548,7 +548,9 @@
             }
 
             // マップ解析 (y座標は画面下基準)
-            const offsetY = VIEW_H - rows * TILE;
+            // 操作ボタンに指を置いても地面を歩く小川くんが隠れないよう、地面を上に持ち上げる
+            const groundBottomMargin = 72;
+            const offsetY = VIEW_H - rows * TILE - groundBottomMargin;
             goalFlag = { x: levelWidth - TILE * 5, y: offsetY + 5 * TILE, h: 5 * TILE };
 
             for (let r = 0; r < rows; r++) {
@@ -925,9 +927,10 @@
 
             // 緑の丘
             ctx.fillStyle = '#22c55e';
+            const groundTopY = VIEW_H - TILE * 2 - 72;
             for (const h of hills) {
                 ctx.beginPath();
-                ctx.arc(h.x, VIEW_H - TILE * 2, h.w / 2, Math.PI, 0);
+                ctx.arc(h.x, groundTopY, h.w / 2, Math.PI, 0);
                 ctx.fill();
                 ctx.strokeStyle = '#15803d';
                 ctx.lineWidth = 3;
@@ -1001,7 +1004,7 @@
 
             // 城
             const castleX = goalFlag.x + 90;
-            const castleY = VIEW_H - TILE * 2 - 110;
+            const castleY = groundTopY - 110;
             ctx.fillStyle = '#9ca3af';
             ctx.fillRect(castleX, castleY, 100, 110);
             ctx.fillStyle = '#1f2937';
