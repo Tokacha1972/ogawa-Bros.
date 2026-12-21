@@ -93,6 +93,42 @@
         .hud-text {
             text-shadow: 2px 2px 0 #000;
         }
+        /* スマホ横向き時の全画面レイアウト */
+        @media (orientation: landscape) and (max-height: 520px) {
+            body {
+                justify-content: flex-start;
+                background-color: #000;
+            }
+            #game-wrapper {
+                width: 100vw;
+                height: 100dvh;
+                max-width: none;
+                max-height: none;
+                border: none;
+                border-radius: 0;
+                aspect-ratio: auto;
+            }
+            #touch-controls {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                max-width: none;
+                margin-top: 0;
+                padding: 8px 16px max(env(safe-area-inset-bottom, 8px), 8px);
+                pointer-events: none;
+                z-index: 40;
+            }
+            #touch-controls .dpad-zone,
+            #touch-controls > div:last-child {
+                pointer-events: auto;
+            }
+            .touch-btn {
+                width: 58px;
+                height: 58px;
+                background: rgba(255, 255, 255, 0.18);
+            }
+        }
     </style>
 </head>
 <body class="bg-gray-900 text-white">
@@ -139,6 +175,9 @@
             </div>
             <button id="start-btn" class="pixel-btn text-white text-xl sm:text-2xl px-8 py-3 rounded-lg cursor-pointer mb-4">
                 ゲームスタート
+            </button>
+            <button id="exit-btn" class="bg-gray-700 hover:bg-gray-600 text-white border-2 border-white/80 text-base sm:text-lg px-6 py-2 rounded-lg cursor-pointer mb-4 shadow-md transition">
+                ゲーム終了
             </button>
             <div class="text-xs sm:text-sm bg-black/60 px-4 py-2 rounded-lg text-gray-200">
                 PC: ← → (A/D) 移動 / Space (↑/W) ジャンプ / Shift ダッシュ<br class="sm:hidden">
@@ -289,6 +328,7 @@
         const overlayTitle = document.getElementById('overlay-title');
         const overlayMsg = document.getElementById('overlay-message');
         const startBtn = document.getElementById('start-btn');
+        const exitBtn = document.getElementById('exit-btn');
         const retryBtn = document.getElementById('retry-btn');
 
         // 入力状態
@@ -338,7 +378,6 @@
                 const t = touchList[i];
                 const x = t.clientX;
                 const y = t.clientY;
-                // 少し広めの判定領域で操作しやすくする
                 if (y >= leftRect.top - 30 && y <= leftRect.bottom + 30) {
                     if (x >= leftRect.left - 25 && x <= leftRect.right + 6) {
                         leftActive = true;
@@ -430,8 +469,6 @@
 
         /**
          * ステージデータ定義 (1-1 と 1-2)
-         * '.'=空, 'G'=地面, 'B'=レンガ, '?'=ハテナ(コイン), 'S'=ハテナ(キノコ風スコア),
-         * 'T'=土管左上, 't'=土管右/下, 'C'=コイン, 'E'=敵(クリボー風), 'F'=ゴールポール, 'K'=城
          */
         const STAGES = [
             {
@@ -669,9 +706,9 @@
             if (player.vx > maxSpeed) player.vx = maxSpeed;
             if (player.vx < -maxSpeed) player.vx = -maxSpeed;
 
-            // ジャンプ
+            // ジャンプ（ジャンプ力を強化）
             if (keys.jumpPressed && player.onGround) {
-                player.vy = -12.5;
+                player.vy = -14.5;
                 player.onGround = false;
                 sound.jump();
             }
@@ -777,7 +814,6 @@
                     continue;
                 }
 
-                // 画面内または近くにいる敵のみ動かす
                 if (e.x < cameraX + VIEW_W + 120 && e.x + e.w > cameraX - 120) {
                     e.x += e.vx;
                     for (const b of blocks) {
@@ -1021,13 +1057,13 @@
             const px = Math.floor(player.x);
             const py = Math.floor(player.y);
             const cx = px + player.w / 2;
+            const bottomY = py + player.h;
 
-            // 向き反転
-            if (player.facing === -1) {
-                ctx.translate(cx, 0);
-                ctx.scale(-1, 1);
-                ctx.translate(-cx, 0);
-            }
+            // 向き反転とサイズ拡大（足元を基準に1.3倍）
+            const scale = 1.3;
+            ctx.translate(cx, bottomY);
+            ctx.scale(player.facing === -1 ? -scale : scale, scale);
+            ctx.translate(-cx, -bottomY);
 
             const isMoving = Math.abs(player.vx) > 0.2 && player.onGround;
             const swing = isMoving ? Math.sin(player.animTimer * 1.4) : 0;
@@ -1054,7 +1090,6 @@
                 ctx.beginPath();
                 ctx.ellipse(sx, sy, 6, 3.5, 0, 0, Math.PI * 2);
                 ctx.fill();
-                // ツヤ
                 ctx.fillStyle = 'rgba(255,255,255,0.55)';
                 ctx.beginPath();
                 ctx.ellipse(sx + 1.5, sy - 1.2, 2.2, 1, -0.3, 0, Math.PI * 2);
@@ -1065,7 +1100,6 @@
 
             // ===== 体・スーツ (茶色 #A65E2E、白ワイシャツ、赤ネクタイ #D92B2B) =====
             const bodyY = py + 19 - bob;
-            // ジャケット本体
             ctx.fillStyle = '#A65E2E';
             ctx.beginPath();
             ctx.roundRect(px + 6, bodyY, 20, 14, 4);
@@ -1113,7 +1147,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // 前側の腕（ジャンプ時は元気に少し上げる）
             const frontArmY = jumpPose ? bodyY - 2 : bodyY + 2 - armOffset * 0.2;
             ctx.fillStyle = '#A65E2E';
             ctx.beginPath();
@@ -1196,7 +1229,6 @@
             ctx.roundRect(headCX + 1.5, headCY - 1.2, 7.5, 5.5, 1.5);
             ctx.fill();
             ctx.stroke();
-            // ブリッジとテンプル
             ctx.beginPath();
             ctx.moveTo(headCX - 1.5, headCY + 1.2);
             ctx.lineTo(headCX + 1.5, headCY + 1.2);
@@ -1259,6 +1291,17 @@
         // ボタンイベント
         startBtn.addEventListener('click', () => {
             sound.init();
+            // スマホ等でフルスクリーン＆横向きロックを試行
+            const docEl = document.documentElement;
+            if (docEl.requestFullscreen) {
+                docEl.requestFullscreen().then(() => {
+                    if (screen.orientation && screen.orientation.lock) {
+                        screen.orientation.lock('landscape').catch(() => {});
+                    }
+                }).catch(() => {});
+            } else if (docEl.webkitRequestFullscreen) {
+                docEl.webkitRequestFullscreen();
+            }
             score = 0;
             coins = 0;
             lives = 3;
@@ -1269,9 +1312,36 @@
             gameState = 'PLAYING';
         });
 
+        exitBtn.addEventListener('click', () => {
+            // フルスクリーン中であれば解除する
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+
+            // タブを閉じる試行
+            window.close();
+
+            // ブラウザのセキュリティ制限で閉じられなかった場合のメッセージ表示
+            setTimeout(() => {
+                titleScreen.classList.add('hidden');
+                overlayTitle.textContent = 'ゲーム終了';
+                overlayTitle.className = 'text-3xl sm:text-5xl text-yellow-300 mb-4';
+                overlayMsg.textContent = 'あそんでくれてありがとう！ブラウザの制限で自動で閉じない場合は、手動でタブを閉じてください。';
+                retryBtn.textContent = 'タイトルに戻る';
+                overlayScreen.classList.remove('hidden');
+                gameState = 'TITLE';
+            }, 300);
+        });
+
         retryBtn.addEventListener('click', () => {
             sound.init();
             overlayScreen.classList.add('hidden');
+            if (retryBtn.textContent === 'タイトルに戻る') {
+                titleScreen.classList.remove('hidden');
+                return;
+            }
             if (gameState === 'CLEAR' && stageIndex < STAGES.length - 1) {
                 stageIndex++;
                 loadStage(stageIndex);
