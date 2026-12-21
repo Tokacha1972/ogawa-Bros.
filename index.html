@@ -1088,7 +1088,14 @@
             const bob = isMoving ? Math.abs(Math.sin(player.animTimer * 1.4)) * 1.6 : 0;
             const jumpPose = !player.onGround;
 
-            // ===== 足・靴 (体は小さめ・短め) =====
+            // ===== 足・靴・体・スーツ (顔以外の部分だけ足元基準で0.6倍に縮小) =====
+            ctx.save();
+            const bodyScale = 0.6;
+            const bodyCX = px + 16.4;
+            ctx.translate(bodyCX, bottomY);
+            ctx.scale(bodyScale, bodyScale);
+            ctx.translate(-bodyCX, -bottomY);
+
             const legY = py + 32.5 - bob * 0.4;
             const leftLegOffset = jumpPose ? -3 : swing * 3.5;
             const rightLegOffset = jumpPose ? 3 : -swing * 3.5;
@@ -1123,8 +1130,7 @@
             drawShoe(px + 12.2 + leftLegOffset, py + 39.8);
             drawShoe(px + 20.6 + rightLegOffset, py + 39.8);
 
-            // ===== 体・スーツ (小さくコンパクトに、腰に手を当てた雰囲気) =====
-            const bodyCX = px + 16.4;
+            // 体・スーツ (小さくコンパクトに、腰に手を当てた雰囲気)
             const bodyY = py + 23.5 - bob;
 
             // 腕（腰に当てるポーズ、移動時は少し振る）
@@ -1223,9 +1229,11 @@
             ctx.arc(bodyCX, bodyY + 7.6, 0.85, 0, Math.PI * 2);
             ctx.fill();
 
-            // ===== 頭部 (大きく縦長ぎみの丸い頭 #FFE58F) =====
+            ctx.restore();
+
+            // ===== 頭部 (元の大きさのまま、0.6倍になった体の首元に乗せる) =====
             const headCX = bodyCX;
-            const headCY = py + 11.5 - bob;
+            const headCY = py + 18.0 - bob * bodyScale;
 
             // 両サイドの濃いグレーの短髪 (#555555)
             ctx.fillStyle = '#555555';
