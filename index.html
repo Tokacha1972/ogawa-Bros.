@@ -1322,28 +1322,28 @@
 
         // ゲーム終了処理（スタート画面・ゲームオーバー画面で共通）
         function handleExitGame() {
-            // フルスクリーン中であれば解除する
+            // フルスクリーン中であれば解除し、ブラウザのタブ選択UIを表示する
             if (document.fullscreenElement && document.exitFullscreen) {
                 document.exitFullscreen().catch(() => {});
             } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
                 document.webkitExitFullscreen();
             }
 
-            // タブを閉じる試行
-            window.close();
+            // 画面の向きロックも解除する
+            if (screen.orientation && screen.orientation.unlock) {
+                try {
+                    screen.orientation.unlock();
+                } catch (e) {}
+            }
 
-            // ブラウザのセキュリティ制限で閉じられなかった場合のメッセージ表示
-            setTimeout(() => {
-                titleScreen.classList.add('hidden');
-                hudEl.classList.add('hidden');
+            // ゲームオーバー画面から押された場合はタイトル画面に戻す
+            if (gameState !== 'TITLE') {
+                overlayScreen.classList.add('hidden');
                 overlayExitBtn.classList.add('hidden');
-                overlayTitle.textContent = 'ゲーム終了';
-                overlayTitle.className = 'text-3xl sm:text-5xl text-yellow-300 mb-4';
-                overlayMsg.textContent = 'あそんでくれてありがとう！ブラウザの制限で自動で閉じない場合は、手動でタブを閉じてください。';
-                retryBtn.textContent = 'タイトルに戻る';
-                overlayScreen.classList.remove('hidden');
+                hudEl.classList.add('hidden');
+                titleScreen.classList.remove('hidden');
                 gameState = 'TITLE';
-            }, 300);
+            }
         }
 
         exitBtn.addEventListener('click', handleExitGame);
