@@ -95,11 +95,11 @@
         }
         /* スマホ横向き時の全画面レイアウト */
         @media (orientation: landscape) and (max-height: 520px) {
-            body {
+            body:not(.exit-mode) {
                 justify-content: flex-start;
                 background-color: #000;
             }
-            #game-wrapper {
+            body:not(.exit-mode) #game-wrapper {
                 width: 100vw;
                 height: 100dvh;
                 max-width: none;
@@ -108,7 +108,7 @@
                 border-radius: 0;
                 aspect-ratio: auto;
             }
-            #touch-controls {
+            body:not(.exit-mode) #touch-controls {
                 position: fixed;
                 bottom: 0;
                 left: 0;
@@ -119,11 +119,11 @@
                 pointer-events: none;
                 z-index: 40;
             }
-            #touch-controls .dpad-zone,
-            #touch-controls > div:last-child {
+            body:not(.exit-mode) #touch-controls .dpad-zone,
+            body:not(.exit-mode) #touch-controls > div:last-child {
                 pointer-events: auto;
             }
-            .touch-btn {
+            body:not(.exit-mode) .touch-btn {
                 width: 58px;
                 height: 58px;
                 background: rgba(255, 255, 255, 0.18);
@@ -1299,6 +1299,7 @@
         // ボタンイベント
         startBtn.addEventListener('click', () => {
             sound.init();
+            document.body.classList.remove('exit-mode');
             // スマホ等でフルスクリーン＆横向きロックを試行
             const docEl = document.documentElement;
             if (docEl.requestFullscreen) {
@@ -1322,6 +1323,9 @@
 
         // ゲーム終了処理（スタート画面・ゲームオーバー画面で共通）
         function handleExitGame() {
+            // 横向き全画面CSSを解除して通常レイアウトに戻す
+            document.body.classList.add('exit-mode');
+
             // フルスクリーン中であれば解除し、ブラウザのタブ選択UIを表示する
             if (document.fullscreenElement && document.exitFullscreen) {
                 document.exitFullscreen().catch(() => {});
