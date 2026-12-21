@@ -1328,33 +1328,24 @@
             gameState = 'PLAYING';
         });
 
-        // ゲーム終了処理（スタート画面・ゲームオーバー画面で共通）
+        // ホーム画面に戻る処理
         function handleExitGame() {
-            // 横向き全画面CSSを解除して通常レイアウトに戻す
-            document.body.classList.add('exit-mode');
+            // 起動時と同じ表示レイアウトを維持する
+            document.body.classList.remove('exit-mode');
 
-            // フルスクリーン中であれば解除し、ブラウザのタブ選択UIを表示する
-            if (document.fullscreenElement && document.exitFullscreen) {
-                document.exitFullscreen().catch(() => {});
-            } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-                document.webkitExitFullscreen();
-            }
+            // ステージと状態を起動時と同じ状態にリセット
+            score = 0;
+            coins = 0;
+            lives = 3;
+            stageIndex = 0;
+            loadStage(0);
 
-            // 画面の向きロックも解除する
-            if (screen.orientation && screen.orientation.unlock) {
-                try {
-                    screen.orientation.unlock();
-                } catch (e) {}
-            }
-
-            // ゲームオーバー画面から押された場合はタイトル画面に戻す
-            if (gameState !== 'TITLE') {
-                overlayScreen.classList.add('hidden');
-                overlayExitBtn.classList.add('hidden');
-                hudEl.classList.add('hidden');
-                titleScreen.classList.remove('hidden');
-                gameState = 'TITLE';
-            }
+            // ゲームオーバー画面を閉じてタイトル画面を表示
+            overlayScreen.classList.add('hidden');
+            overlayExitBtn.classList.add('hidden');
+            hudEl.classList.add('hidden');
+            titleScreen.classList.remove('hidden');
+            gameState = 'TITLE';
         }
 
         overlayExitBtn.addEventListener('click', handleExitGame);
