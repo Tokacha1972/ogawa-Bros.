@@ -93,6 +93,17 @@
         .hud-text {
             text-shadow: 2px 2px 0 #000;
         }
+        /* 終了モード時はスクロールとブラウザの標準タッチ操作を許可し、ツールバーを出しやすくする */
+        body.exit-mode,
+        body.exit-mode * {
+            touch-action: auto !important;
+        }
+        body.exit-mode {
+            overflow-y: auto !important;
+            height: auto !important;
+            min-height: 110vh;
+            padding: 20px 0 80px;
+        }
         /* スマホ横向き時の全画面レイアウト */
         @media (orientation: landscape) and (max-height: 520px) {
             body:not(.exit-mode) {
@@ -176,9 +187,6 @@
             <button id="start-btn" class="pixel-btn text-white text-xl sm:text-2xl px-8 py-3 rounded-lg cursor-pointer mb-4">
                 ゲームスタート
             </button>
-            <button id="exit-btn" class="bg-gray-700 hover:bg-gray-600 text-white border-2 border-white/80 text-base sm:text-lg px-6 py-2 rounded-lg cursor-pointer mb-4 shadow-md transition">
-                ゲーム終了
-            </button>
             <div class="text-xs sm:text-sm bg-black/60 px-4 py-2 rounded-lg text-gray-200">
                 PC: ← → (A/D) 移動 / Space (↑/W) ジャンプ / Shift ダッシュ<br class="sm:hidden">
                 <span class="hidden sm:inline"> / </span>スマホ: 下のボタン（マルチタッチ対応）
@@ -196,7 +204,7 @@
                     もう一度あそぶ
                 </button>
                 <button id="overlay-exit-btn" class="hidden bg-gray-700 hover:bg-gray-600 text-white border-2 border-white/80 text-base sm:text-lg px-6 py-3 rounded-lg cursor-pointer shadow-md transition">
-                    ゲーム終了
+                    ホーム画面に戻る
                 </button>
             </div>
         </div>
@@ -333,7 +341,6 @@
         const overlayTitle = document.getElementById('overlay-title');
         const overlayMsg = document.getElementById('overlay-message');
         const startBtn = document.getElementById('start-btn');
-        const exitBtn = document.getElementById('exit-btn');
         const retryBtn = document.getElementById('retry-btn');
         const overlayExitBtn = document.getElementById('overlay-exit-btn');
 
@@ -1350,7 +1357,6 @@
             }
         }
 
-        exitBtn.addEventListener('click', handleExitGame);
         overlayExitBtn.addEventListener('click', handleExitGame);
 
         retryBtn.addEventListener('click', () => {
