@@ -191,9 +191,14 @@
                 ゲームオーバー
             </h2>
             <p id="overlay-message" class="text-lg sm:text-2xl text-white mb-6"></p>
-            <button id="retry-btn" class="pixel-btn text-white text-lg sm:text-xl px-8 py-3 rounded-lg cursor-pointer">
-                もう一度あそぶ
-            </button>
+            <div class="flex flex-col sm:flex-row gap-3 items-center justify-center">
+                <button id="retry-btn" class="pixel-btn text-white text-lg sm:text-xl px-8 py-3 rounded-lg cursor-pointer">
+                    もう一度あそぶ
+                </button>
+                <button id="overlay-exit-btn" class="hidden bg-gray-700 hover:bg-gray-600 text-white border-2 border-white/80 text-base sm:text-lg px-6 py-3 rounded-lg cursor-pointer shadow-md transition">
+                    ゲーム終了
+                </button>
+            </div>
         </div>
     </div>
 
@@ -330,6 +335,7 @@
         const startBtn = document.getElementById('start-btn');
         const exitBtn = document.getElementById('exit-btn');
         const retryBtn = document.getElementById('retry-btn');
+        const overlayExitBtn = document.getElementById('overlay-exit-btn');
 
         // 入力状態
         const keys = {
@@ -632,6 +638,7 @@
                     overlayTitle.className = 'text-3xl sm:text-5xl text-red-500 mb-4';
                     overlayMsg.textContent = `スコア: ${score}  コイン: ${coins}`;
                     retryBtn.textContent = '最初からやり直す';
+                    overlayExitBtn.classList.remove('hidden');
                     overlayScreen.classList.remove('hidden');
                 } else {
                     loadStage(stageIndex);
@@ -648,6 +655,7 @@
             updateHUD();
 
             setTimeout(() => {
+                overlayExitBtn.classList.add('hidden');
                 overlayScreen.classList.remove('hidden');
                 if (stageIndex < STAGES.length - 1) {
                     overlayTitle.textContent = `ワールド ${STAGES[stageIndex].name} クリア！`;
@@ -1305,14 +1313,8 @@
             score = 0;
             coins = 0;
             lives = 3;
-            stageIndex = 0;
-            titleScreen.classList.add('hidden');
-            hudEl.classList.remove('hidden');
-            loadStage(stageIndex);
-            gameState = 'PLAYING';
-        });
-
-        exitBtn.addEventListener('click', () => {
+        // ゲーム終了処理（スタート画面・ゲームオーバー画面で共通）
+        function handleExitGame() {
             // フルスクリーン中であれば解除する
             if (document.fullscreenElement && document.exitFullscreen) {
                 document.exitFullscreen().catch(() => {});
@@ -1326,6 +1328,8 @@
             // ブラウザのセキュリティ制限で閉じられなかった場合のメッセージ表示
             setTimeout(() => {
                 titleScreen.classList.add('hidden');
+                hudEl.classList.add('hidden');
+                overlayExitBtn.classList.add('hidden');
                 overlayTitle.textContent = 'ゲーム終了';
                 overlayTitle.className = 'text-3xl sm:text-5xl text-yellow-300 mb-4';
                 overlayMsg.textContent = 'あそんでくれてありがとう！ブラウザの制限で自動で閉じない場合は、手動でタブを閉じてください。';
@@ -1333,11 +1337,15 @@
                 overlayScreen.classList.remove('hidden');
                 gameState = 'TITLE';
             }, 300);
-        });
+        }
+
+        exitBtn.addEventListener('click', handleExitGame);
+        overlayExitBtn.addEventListener('click', handleExitGame);
 
         retryBtn.addEventListener('click', () => {
             sound.init();
             overlayScreen.classList.add('hidden');
+            overlayExitBtn.classList.add('hidden');
             if (retryBtn.textContent === 'タイトルに戻る') {
                 titleScreen.classList.remove('hidden');
                 return;
