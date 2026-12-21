@@ -1313,6 +1313,13 @@
             score = 0;
             coins = 0;
             lives = 3;
+            stageIndex = 0;
+            loadStage(stageIndex);
+            titleScreen.classList.add('hidden');
+            hudEl.classList.remove('hidden');
+            gameState = 'PLAYING';
+        });
+
         // ゲーム終了処理（スタート画面・ゲームオーバー画面で共通）
         function handleExitGame() {
             // フルスクリーン中であれば解除する
