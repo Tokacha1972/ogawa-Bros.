@@ -108,6 +108,11 @@
             transform: translate(-50%, -50%) rotate(90deg);
             transform-origin: center center;
         }
+        /* 横向き90度回転時・ホーム画面起動時でも確実にボタンが見えるように配置を調整 */
+        body.force-landscape #top-controls {
+            top: max(env(safe-area-inset-right, 16px), 16px);
+            right: max(env(safe-area-inset-bottom, 48px), 48px);
+        }
         body.force-landscape #touch-controls {
             position: fixed;
             top: 50%;
@@ -195,11 +200,11 @@
         </div>
 
         <!-- ミュートボタン & 縦横切替ボタン -->
-        <div class="absolute top-2 right-2 sm:top-12 sm:right-4 z-30 flex gap-2">
-            <button id="orient-btn" class="bg-black/50 hover:bg-black/70 border border-white/50 rounded-full px-3 h-9 flex items-center justify-center text-xs sm:text-sm font-bold text-white transition" title="縦画面・横画面切替">
-                🔄 横画面
+        <div id="top-controls" class="absolute top-3 right-3 sm:top-12 sm:right-4 z-50 flex gap-2 pointer-events-auto">
+            <button id="orient-btn" class="bg-black/60 hover:bg-black/80 border-2 border-white/80 rounded-full px-3 h-9 flex items-center justify-center text-xs sm:text-sm font-bold text-white shadow-lg transition" title="縦画面・横画面切替">
+                🔄 縦画面へ
             </button>
-            <button id="mute-btn" class="bg-black/50 hover:bg-black/70 border border-white/50 rounded-full w-9 h-9 flex items-center justify-center text-sm transition" title="サウンド切替">
+            <button id="mute-btn" class="bg-black/60 hover:bg-black/80 border-2 border-white/80 rounded-full w-9 h-9 flex items-center justify-center text-sm shadow-lg transition" title="サウンド切替">
                 🔊
             </button>
         </div>
