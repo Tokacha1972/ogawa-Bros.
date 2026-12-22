@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>超小川くん兄弟</title>
+    <title>超小川兄弟</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
     <style>
@@ -167,6 +167,54 @@
             height: 64px;
             background: rgba(255, 255, 255, 0.22);
         }
+        /* 端末が実際に横向きに傾いたときに、ゲーム画面の向きが勝手に変わらないよう打ち消す */
+        @media (orientation: landscape) {
+            body.force-landscape #game-wrapper {
+                width: 100vw;
+                height: 100dvh;
+                transform: translate(-50%, -50%);
+            }
+            body.force-landscape #touch-controls {
+                width: 100vw;
+                transform: translate(-50%, -50%) translateY(calc(50dvh - 44px));
+            }
+            body.force-portrait {
+                position: fixed;
+                inset: 0;
+                overflow: hidden;
+            }
+            body.force-portrait #game-wrapper {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                width: 100dvh;
+                max-width: 960px;
+                aspect-ratio: 16 / 9;
+                max-height: 68vw;
+                transform: translate(-50%, -50%) rotate(-90deg);
+                transform-origin: center center;
+            }
+            body.force-portrait #touch-controls {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                width: 100dvh;
+                transform: translate(-50%, -50%) rotate(-90deg) translateY(calc(50vw - 44px));
+                transform-origin: center center;
+            }
+        }
+        /* フリガナ（ルビ）の見た目を整える */
+        ruby {
+            ruby-position: over;
+        }
+        rt {
+            font-size: 0.34em;
+            font-weight: bold;
+            letter-spacing: 0.05em;
+            color: #fef08a;
+            text-shadow: 2px 2px 0 #000;
+            padding-bottom: 2px;
+        }
     </style>
 </head>
 <body class="bg-gray-900 text-white">
@@ -212,8 +260,8 @@
         <!-- タイトル画面 -->
         <div id="title-screen" class="absolute inset-0 flex flex-col items-center justify-center bg-black/40 z-20 p-4 text-center">
             <div class="bg-red-600/95 border-4 border-yellow-300 rounded-xl p-5 sm:p-8 shadow-2xl mb-5 transform -rotate-1">
-                <h1 class="text-2xl sm:text-4xl md:text-5xl font-bold text-yellow-300 tracking-wider leading-tight" style="text-shadow: 4px 4px 0 #000;">
-                    超小川くん兄弟
+                <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-yellow-300 tracking-wider leading-tight" style="text-shadow: 4px 4px 0 #000;">
+                    <ruby>超<rt>スーパー</rt></ruby><ruby>小川<rt>おがわ</rt></ruby><ruby>兄弟<rt>ブラザーズ</rt></ruby>
                 </h1>
             </div>
             <button id="start-btn" class="pixel-btn text-white text-xl sm:text-2xl px-8 py-3 rounded-lg cursor-pointer mb-4">
