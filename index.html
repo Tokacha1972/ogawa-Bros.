@@ -462,22 +462,25 @@
         const btnRight = document.getElementById('btn-right');
         const btnDash = document.getElementById('btn-dash');
         const btnJump = document.getElementById('btn-jump');
-
-        // 十字キー（指のスライドによる左右切り替え対応・90度回転時対応）
+        // 十字キー（指のスライドによる左右切り替え対応・90度回転/自動回転時対応）
         function updateDpadFromTouches(touchList) {
             let leftActive = false;
             let rightActive = false;
             const leftRect = btnLeft.getBoundingClientRect();
             const rightRect = btnRight.getBoundingClientRect();
-            const isRotated = document.body.classList.contains('force-landscape');
+            const isDeviceLandscape = window.matchMedia('(orientation: landscape)').matches;
+            const isForceLandscape = document.body.classList.contains('force-landscape');
+            const isForcePortrait = document.body.classList.contains('force-portrait');
+            // CSS上で実際に90度 / -90度回転している状態かを正確に判定
+            const isRotated = (isForceLandscape && !isDeviceLandscape) || (isForcePortrait && isDeviceLandscape);
 
             for (let i = 0; i < touchList.length; i++) {
                 const t = touchList[i];
                 const x = t.clientX;
                 const y = t.clientY;
                 if (isRotated) {
-                    // 90度回転時は画面のY軸方向がボタンの左右になる
-                    if (x >= leftRect.left - 30 && x <= leftRect.right + 30) {
+                    // 90度 / -90度回転時は画面のY軸方向がボタンの左右になる
+                    if (x >= Math.min(leftRect.left, rightRect.left) - 30 && x <= Math.max(leftRect.right, rightRect.right) + 30) {
                         if (y >= leftRect.top - 25 && y <= leftRect.bottom + 6) {
                             leftActive = true;
                         } else if (y >= rightRect.top - 6 && y <= rightRect.bottom + 25) {
@@ -485,7 +488,7 @@
                         }
                     }
                 } else {
-                    if (y >= leftRect.top - 30 && y <= leftRect.bottom + 30) {
+                    if (y >= Math.min(leftRect.top, rightRect.top) - 30 && y <= Math.max(leftRect.bottom, rightRect.bottom) + 30) {
                         if (x >= leftRect.left - 25 && x <= leftRect.right + 6) {
                             leftActive = true;
                         } else if (x >= rightRect.left - 6 && x <= rightRect.right + 25) {
