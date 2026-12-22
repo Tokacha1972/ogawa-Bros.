@@ -86,48 +86,40 @@
                 height: 64px;
             }
         }
-        .touch-btn:active, .touch-btn.active {
-            background: rgba(255, 255, 255, 0.55);
-            transform: scale(0.92);
-        }
-        .hud-text {
-            text-shadow: 2px 2px 0 #000;
-        }
-        /* 終了モード時はスクロールとブラウザの標準タッチ操作を許可し、ツールバーを出しやすくする */
-        body.exit-mode,
-        body.exit-mode * {
-            touch-action: auto !important;
-        }
-        body.exit-mode {
-            overflow-y: auto !important;
-            height: auto !important;
-            min-height: 110vh;
-            padding: 20px 0 80px;
-        }
-        /* 手動で強制的に横向き全画面表示にするクラス */
+        /* 手動で強制的に横向き全画面表示にするクラス (90度回転で横向き表示) */
         body.force-landscape {
+            position: fixed;
+            inset: 0;
             justify-content: flex-start;
             background-color: #000;
+            overflow: hidden;
         }
         body.force-landscape #game-wrapper {
-            width: 100vw;
-            height: 100dvh;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 100dvh;
+            height: 100vw;
             max-width: none;
             max-height: none;
             border: none;
             border-radius: 0;
             aspect-ratio: auto;
+            transform: translate(-50%, -50%) rotate(90deg);
+            transform-origin: center center;
         }
         body.force-landscape #touch-controls {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            top: 50%;
+            left: 50%;
+            width: 100dvh;
             max-width: none;
             margin-top: 0;
             padding: 8px 16px max(env(safe-area-inset-bottom, 8px), 8px);
             pointer-events: none;
             z-index: 40;
+            transform: translate(-50%, -50%) rotate(90deg) translateY(calc(50vw - 44px));
+            transform-origin: center center;
         }
         body.force-landscape #touch-controls .dpad-zone,
         body.force-landscape #touch-controls > div:last-child {
@@ -138,23 +130,32 @@
             height: 58px;
             background: rgba(255, 255, 255, 0.18);
         }
-        /* 手動で縦向き通常表示に固定するクラス */
+        /* 手動で縦向き通常表示に固定するクラス (回転なし) */
         body.force-portrait {
+            position: static;
             justify-content: center;
             background-color: #111827;
         }
         body.force-portrait #game-wrapper {
+            position: relative;
+            top: auto;
+            left: auto;
             width: 100%;
             max-width: 960px;
             aspect-ratio: 16 / 9;
             max-height: 68dvh;
             border: 4px solid #374151;
             border-radius: 12px;
+            transform: none;
         }
         body.force-portrait #touch-controls {
             position: static;
+            top: auto;
+            left: auto;
+            width: 100%;
             padding: 12px 16px;
             pointer-events: auto;
+            transform: none;
         }
         body.force-portrait .touch-btn {
             width: 64px;
@@ -397,32 +398,46 @@
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
             if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
             if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.dash = false;
-            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                keys.jump = false;
+            }
         });
 
-        // タッチ・マルチタッチ完全対応コントローラー
+        // タッチ操作ボタン要素の取得
         const dpadZone = document.getElementById('dpad-zone');
         const btnLeft = document.getElementById('btn-left');
         const btnRight = document.getElementById('btn-right');
         const btnDash = document.getElementById('btn-dash');
         const btnJump = document.getElementById('btn-jump');
 
-        // 十字キー（指のスライドによる左右切り替え対応）
+        // 十字キー（指のスライドによる左右切り替え対応・90度回転時対応）
         function updateDpadFromTouches(touchList) {
             let leftActive = false;
             let rightActive = false;
             const leftRect = btnLeft.getBoundingClientRect();
             const rightRect = btnRight.getBoundingClientRect();
+            const isRotated = document.body.classList.contains('force-landscape');
 
             for (let i = 0; i < touchList.length; i++) {
                 const t = touchList[i];
                 const x = t.clientX;
                 const y = t.clientY;
-                if (y >= leftRect.top - 30 && y <= leftRect.bottom + 30) {
-                    if (x >= leftRect.left - 25 && x <= leftRect.right + 6) {
-                        leftActive = true;
-                    } else if (x >= rightRect.left - 6 && x <= rightRect.right + 25) {
-                        rightActive = true;
+                if (isRotated) {
+                    // 90度回転時は画面のY軸方向がボタンの左右になる
+                    if (x >= leftRect.left - 30 && x <= leftRect.right + 30) {
+                        if (y >= leftRect.top - 25 && y <= leftRect.bottom + 6) {
+                            leftActive = true;
+                        } else if (y >= rightRect.top - 6 && y <= rightRect.bottom + 25) {
+                            rightActive = true;
+                        }
+                    }
+                } else {
+                    if (y >= leftRect.top - 30 && y <= leftRect.bottom + 30) {
+                        if (x >= leftRect.left - 25 && x <= leftRect.right + 6) {
+                            leftActive = true;
+                        } else if (x >= rightRect.left - 6 && x <= rightRect.right + 25) {
+                            rightActive = true;
+                        }
                     }
                 }
             }
