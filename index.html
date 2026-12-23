@@ -80,6 +80,12 @@
             transition: transform 0.05s, background-color 0.05s;
             touch-action: none;
         }
+        .touch-btn.active {
+            background: rgba(239, 68, 68, 0.9) !important;
+            border-color: #fecaca !important;
+            transform: scale(0.92);
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.85), 0 2px 4px rgba(0,0,0,0.5);
+        }
         @media (max-width: 640px) {
             .touch-btn {
                 width: 64px;
@@ -448,22 +454,24 @@
             if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
                 e.preventDefault();
             }
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
-            if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
-            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.dash = true;
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; btnLeft.classList.add('active'); }
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; btnRight.classList.add('active'); }
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') { keys.down = true; btnDown.classList.add('active'); }
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { keys.dash = true; btnDash.classList.add('active'); }
             if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                 if (!keys.jump) keys.jumpPressed = true;
                 keys.jump = true;
+                btnJump.classList.add('active');
             }
         });
         window.addEventListener('keyup', (e) => {
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-            if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
-            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.dash = false;
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = false; btnLeft.classList.remove('active'); }
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = false; btnRight.classList.remove('active'); }
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') { keys.down = false; btnDown.classList.remove('active'); }
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { keys.dash = false; btnDash.classList.remove('active'); }
             if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                 keys.jump = false;
+                btnJump.classList.remove('active');
             }
         });
 
@@ -475,43 +483,36 @@
         const btnDash = document.getElementById('btn-dash');
         const btnJump = document.getElementById('btn-jump');
 
-        // 十字キー（指のスライドによる左右切り替え対応・90度回転/自動回転時対応）
+        // 十字キー（指のスライド・マルチタッチ対応：下＋左、下＋右の同時押し対応）
         function updateDpadFromTouches(touchList) {
             let leftActive = false;
             let rightActive = false;
+            let downActive = false;
             const leftRect = btnLeft.getBoundingClientRect();
             const rightRect = btnRight.getBoundingClientRect();
-            const isDeviceLandscape = window.matchMedia('(orientation: landscape)').matches;
-            const isForceLandscape = document.body.classList.contains('force-landscape');
-            const isForcePortrait = document.body.classList.contains('force-portrait');
-            const isRotated = (isForceLandscape && !isDeviceLandscape) || (isForcePortrait && isDeviceLandscape);
+            const downRect = btnDown.getBoundingClientRect();
+            const pad = 12;
 
             for (let i = 0; i < touchList.length; i++) {
                 const t = touchList[i];
                 const x = t.clientX;
                 const y = t.clientY;
-                if (isRotated) {
-                    if (x >= Math.min(leftRect.left, rightRect.left) - 30 && x <= Math.max(leftRect.right, rightRect.right) + 30) {
-                        if (y >= leftRect.top - 25 && y <= leftRect.bottom + 6) {
-                            leftActive = true;
-                        } else if (y >= rightRect.top - 6 && y <= rightRect.bottom + 25) {
-                            rightActive = true;
-                        }
-                    }
-                } else {
-                    if (y >= Math.min(leftRect.top, rightRect.top) - 30 && y <= Math.max(leftRect.bottom, rightRect.bottom) + 30) {
-                        if (x >= leftRect.left - 25 && x <= leftRect.right + 6) {
-                            leftActive = true;
-                        } else if (x >= rightRect.left - 6 && x <= rightRect.right + 25) {
-                            rightActive = true;
-                        }
-                    }
+                if (x >= leftRect.left - pad && x <= leftRect.right + pad && y >= leftRect.top - pad && y <= leftRect.bottom + pad) {
+                    leftActive = true;
+                }
+                if (x >= rightRect.left - pad && x <= rightRect.right + pad && y >= rightRect.top - pad && y <= rightRect.bottom + pad) {
+                    rightActive = true;
+                }
+                if (x >= downRect.left - pad && x <= downRect.right + pad && y >= downRect.top - pad && y <= downRect.bottom + pad) {
+                    downActive = true;
                 }
             }
             keys.left = leftActive;
             keys.right = rightActive;
+            keys.down = downActive;
             btnLeft.classList.toggle('active', leftActive);
             btnRight.classList.toggle('active', rightActive);
+            btnDown.classList.toggle('active', downActive);
         }
 
         dpadZone.addEventListener('touchstart', (e) => {
@@ -555,7 +556,9 @@
         }
         bindButton(btnDash, 'dash');
         bindButton(btnJump, 'jump');
-        bindButton(btnDown, 'down');
+        btnDown.addEventListener('mousedown', (e) => { e.preventDefault(); sound.init(); keys.down = true; btnDown.classList.add('active'); });
+        btnDown.addEventListener('mouseup', () => { keys.down = false; btnDown.classList.remove('active'); });
+        btnDown.addEventListener('mouseleave', () => { keys.down = false; btnDown.classList.remove('active'); });
         btnLeft.addEventListener('mousedown', (e) => { e.preventDefault(); sound.init(); keys.left = true; btnLeft.classList.add('active'); });
         btnLeft.addEventListener('mouseup', () => { keys.left = false; btnLeft.classList.remove('active'); });
         btnLeft.addEventListener('mouseleave', () => { keys.left = false; btnLeft.classList.remove('active'); });
