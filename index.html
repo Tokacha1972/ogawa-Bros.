@@ -691,25 +691,19 @@
                         if (pattern === 0) {
                             // パターン0: 二層迷路（中段・上段に登って壁を越える構造＋下段トンネル）
                             const wSec = 13;
-                            // 入口の足場
                             setTile(7, c + 1, 'B');
                             setTile(7, c + 2, 'B');
-                            // 中段の長い通路
                             for (let k = 3; k <= 8; k++) {
                                 if (k === 5) maybePlaceQuestion(5, c + k, 0.5);
                                 else setTile(5, c + k, 'B');
                             }
-                            // 仕切り壁（下段を塞ぎ、上段経由させる）
                             setTile(8, c + 6, 'B');
                             setTile(9, c + 6, 'B');
-                            // さらに上段の隠しルート
                             for (let k = 6; k <= 10; k++) setTile(2, c + k, 'B');
                             setTile(1, c + 8, 'C');
                             setTile(1, c + 9, 'C');
-                            // 出口側の降り足場
                             setTile(7, c + 10, 'B');
                             setTile(7, c + 11, 'B');
-                            // 敵を配置（少し減らしたバランス）
                             setTile(9, c + 3, pickEnemyCode());
                             setTile(4, c + 5, pickEnemyCode());
                             if (Math.random() < 0.5) setTile(9, c + 9, pickEnemyCode());
@@ -718,7 +712,6 @@
                         } else if (pattern === 1) {
                             // パターン1: 階段ピラミッド＆折り返し迷路
                             const wSec = 13;
-                            // 登り階段
                             setTile(8, c + 1, 'B');
                             setTile(8, c + 2, 'B');
                             setTile(6, c + 3, 'B');
@@ -726,38 +719,31 @@
                             setTile(4, c + 5, 'B');
                             maybePlaceQuestion(4, c + 6, 0.5);
                             setTile(4, c + 7, 'B');
-                            // 中央の縦壁
                             setTile(7, c + 6, 'B');
                             setTile(8, c + 6, 'B');
                             setTile(9, c + 6, 'B');
-                            // 降り段差
                             setTile(6, c + 9, 'B');
                             setTile(6, c + 10, 'B');
                             setTile(8, c + 11, 'B');
-                            // コイン
                             setTile(3, c + 6, 'C');
-                            // 敵
                             setTile(9, c + 3, pickEnemyCode());
                             setTile(3, c + 7, pickEnemyCode());
                             setTile(9, c + 10, pickEnemyCode());
                             c += wSec;
 
                         } else if (pattern === 2) {
-                            // パターン2: 上下ジグザグ浮島アスレチック（穴の上を上下移動）
+                            // パターン2: 上下ジグザグ浮島アスレチック
                             const wSec = 14;
-                            // 穴を作成（2〜3マス）
                             const gapStart = c + 3;
                             const gapW = diff >= 6 ? 3 : 2;
                             for (let g = 0; g < gapW; g++) {
                                 setTile(10, gapStart + g, '.');
                                 setTile(11, gapStart + g, '.');
                             }
-                            // 2つ目の穴
                             for (let g = 0; g < 2; g++) {
                                 setTile(10, c + 9 + g, '.');
                                 setTile(11, c + 9 + g, '.');
                             }
-                            // ジグザグ足場（低→高→中→高→低）
                             setTile(7, c + 1, 'B');
                             setTile(7, c + 2, 'B');
                             setTile(5, c + 4, 'B');
@@ -767,34 +753,27 @@
                             setTile(3, c + 8, 'B');
                             setTile(6, c + 10, 'B');
                             setTile(6, c + 11, 'B');
-                            // コイン
                             setTile(2, c + 7, 'C');
                             setTile(2, c + 8, 'C');
-                            // 敵
                             setTile(9, c + 7, pickEnemyCode());
                             setTile(4, c + 5, pickEnemyCode());
                             c += wSec;
 
                         } else if (pattern === 3) {
-                            // パターン3: 迷路ボックス（上下2ルート分岐＋縦仕切り）
+                            // パターン3: 迷路ボックス
                             const wSec = 14;
-                            // 長い天井（r=7）→下段は2マス高さ(r=8,9)のトンネル
                             for (let k = 1; k <= 11; k++) {
-                                if (k === 5 || k === 6) continue; // 上下に抜ける吹き抜け
+                                if (k === 5 || k === 6) continue;
                                 setTile(7, c + k, 'B');
                             }
-                            // 上段の天井・足場（r=4）
                             for (let k = 3; k <= 10; k++) {
                                 if (k === 6) maybePlaceQuestion(4, c + k, 0.5);
                                 else setTile(4, c + k, 'B');
                             }
-                            // 上段の仕切り
                             setTile(6, c + 9, 'B');
-                            // 敵
                             setTile(9, c + 3, pickEnemyCode());
                             setTile(6, c + 4, pickEnemyCode());
                             setTile(3, c + 7, pickEnemyCode());
-                            // コイン
                             setTile(8, c + 5, 'C');
                             setTile(3, c + 5, 'C');
                             c += wSec;
@@ -810,9 +789,7 @@
                             setTile(3, c + 8, 'B');
                             setTile(3, c + 9, 'B');
                             setTile(9, c + 8, 'T');
-                            // コイン
                             setTile(2, c + 8, 'C');
-                            // 敵
                             setTile(9, c + 5, pickEnemyCode());
                             setTile(5, c + 5, pickEnemyCode());
                             setTile(2, c + 9, pickEnemyCode());
@@ -830,7 +807,6 @@
                             setTile(4, c + 8, 'B');
                             setTile(4, c + 9, 'B');
                             setTile(7, c + 10, 'B');
-                            // 敵
                             setTile(9, c + 2, pickEnemyCode());
                             setTile(9, c + 8, pickEnemyCode());
                             setTile(4, c + 4, pickEnemyCode());
@@ -838,15 +814,13 @@
                         }
                     }
 
-                    // 追加の敵をランダムに配置（敵の数を少し減らしたバランス）
+                    // 追加の敵をランダムに配置
                     const extraEnemyChance = 0.07 + diff * 0.004;
                     for (let col = 10; col < cols - 15; col += 3) {
                         if (Math.random() < extraEnemyChance) {
-                            // 地上またはブロックの上の空きマスを探して配置
                             const candidates = [];
                             for (let r = 2; r <= 9; r++) {
                                 if (grid[r][col] === '.' && isSolid(r + 1, col)) {
-                                    // 隣に敵がいすぎないようにチェック
                                     if (grid[r][col - 1] === '.' && grid[r][col + 1] === '.') {
                                         candidates.push(r);
                                     }
@@ -868,7 +842,6 @@
                             }
                         }
                     }
-                    // シャッフル
                     for (let i = brickCandidates.length - 1; i > 0; i--) {
                         const j = Math.floor(Math.random() * (i + 1));
                         [brickCandidates[i], brickCandidates[j]] = [brickCandidates[j], brickCandidates[i]];
@@ -933,7 +906,6 @@
             const cols = stage.map[0].length;
             levelWidth = cols * TILE;
 
-            // 背景の雲と丘を生成
             for (let x = 60; x < levelWidth; x += 260) {
                 clouds.push({ x: x + Math.random() * 80, y: 40 + Math.random() * 70, w: 60 + Math.random() * 40 });
             }
@@ -941,7 +913,6 @@
                 hills.push({ x, w: 120 + Math.random() * 80, h: 60 + Math.random() * 50 });
             }
 
-            // マップ解析 (y座標は画面下基準)
             const groundBottomMargin = 72;
             const offsetY = VIEW_H - rows * TILE - groundBottomMargin;
             goalFlag = { x: levelWidth - TILE * 5, y: offsetY + 5 * TILE, h: 5 * TILE };
@@ -1110,7 +1081,6 @@
         function update() {
             if (gameState !== 'PLAYING') return;
 
-            // タイマー
             timerTick++;
             if (timerTick >= 60 && !player.dead) {
                 timerTick = 0;
@@ -1122,7 +1092,6 @@
                 updateHUD();
             }
 
-            // プレイヤー物理
             const gravity = 0.55;
             if (player.dead) {
                 player.vy += gravity;
@@ -1130,7 +1099,6 @@
                 return;
             }
 
-            // 無敵時間のカウントダウン
             if (player.invincible > 0) {
                 player.invincible--;
             }
@@ -1139,7 +1107,6 @@
             const accel = player.onGround ? 0.45 : 0.3;
             const friction = player.onGround ? 0.82 : 0.94;
 
-            // しゃがみ状態の切り替え（立ち上がり時に頭上ブロックにめり込まないか確認）
             const wantsCrouch = keys.down && player.onGround;
             if (wantsCrouch && !player.crouching) {
                 player.y += (player.standH - player.crouchH);
@@ -1176,7 +1143,6 @@
             if (player.vx > maxSpeed) player.vx = maxSpeed;
             if (player.vx < -maxSpeed) player.vx = -maxSpeed;
 
-            // ジャンプ
             if (keys.jumpPressed && player.onGround) {
                 player.vy = -14.5;
                 player.onGround = false;
@@ -1184,7 +1150,6 @@
             }
             keys.jumpPressed = false;
 
-            // 可変ジャンプ高さ
             if (!keys.jump && player.vy < -5) {
                 player.vy += 0.6;
             }
@@ -1222,12 +1187,11 @@
                     } else if (player.vy < 0) {
                         player.y = b.y + b.h;
                         player.vy = 0;
-                        // 下からブロックを叩いた演出
                         if (b.type === 'question' && !b.used) {
                             b.used = true;
                             b.bumpY = -10;
-                            // 1ステージにつき2個のハテナブロックから星形アイテムが出現
                             if (b.hasStar) {
+                                // ハテナブロックから出現した星形アイテムは待機時間後に触れて取得、20秒で自然消滅
                                 items.push({
                                     x: b.x + 4,
                                     y: b.y - 34,
@@ -1237,6 +1201,8 @@
                                     vy: -6.5,
                                     type: 'star',
                                     rot: 0,
+                                    pickupDelay: 27,
+                                    life: 1200,
                                     active: true
                                 });
                                 sound.powerup();
@@ -1260,12 +1226,10 @@
                 }
             }
 
-            // 穴に落ちた判定
             if (player.y > VIEW_H + 60) {
                 triggerPlayerDeath();
             }
 
-            // ブロックの跳ね返り復帰
             for (const b of blocks) {
                 if (b.bumpY < 0) {
                     b.bumpY += 1.5;
@@ -1273,13 +1237,25 @@
                 }
             }
 
-            // 出現アイテム（星形アイテム）の更新 & 取得判定
+            // 出現アイテム（星形アイテム）の更新 & 自然消滅 & 取得判定
             for (let i = items.length - 1; i >= 0; i--) {
                 const it = items[i];
                 if (!it.active) {
                     items.splice(i, 1);
                     continue;
                 }
+
+                if (it.pickupDelay > 0) {
+                    it.pickupDelay--;
+                }
+
+                it.life--;
+                if (it.life <= 0) {
+                    it.active = false;
+                    spawnParticles(it.x + it.w / 2, it.y + it.h / 2, '#fef08a', 8);
+                    continue;
+                }
+
                 it.rot += 0.1;
                 it.x += it.vx;
                 for (const b of blocks) {
@@ -1296,7 +1272,7 @@
                     if (rectsOverlap(it, b)) {
                         if (it.vy > 0) {
                             it.y = b.y - it.h;
-                            it.vy = -6.2; // ポンポン跳ねる
+                            it.vy = -6.2;
                         } else if (it.vy < 0) {
                             it.y = b.y + b.h;
                             it.vy = 0;
@@ -1308,8 +1284,7 @@
                     continue;
                 }
 
-                // プレイヤーとの接触（星取得）
-                if (rectsOverlap(player, it)) {
+                if (it.pickupDelay <= 0 && rectsOverlap(player, it)) {
                     it.active = false;
                     sound.powerup();
                     if (!player.isBig) {
@@ -1386,7 +1361,6 @@
                     }
                     if (e.y > VIEW_H + 80) e.alive = false;
 
-                    // プレイヤーとの接触
                     if (rectsOverlap(player, e)) {
                         const isStomp = player.vy > 0 && (player.y + player.h - player.vy) <= e.y + e.h * 0.55;
                         if (isStomp && e.kind !== 'spiky' && e.kind !== 'ghost') {
@@ -1400,7 +1374,6 @@
                             updateHUD();
                         } else if (player.invincible <= 0) {
                             if (player.isBig) {
-                                // 巨大化中なら元のサイズに戻り、一時無敵になる
                                 setPlayerBig(false);
                                 player.invincible = 120;
                                 sound.shrink();
@@ -1414,23 +1387,19 @@
                 }
             }
 
-            // ゴール到達判定
             if (player.x + player.w >= goalFlag.x) {
                 triggerStageClear();
             }
 
-            // アニメーションタイマー
             if (Math.abs(player.vx) > 0.2 && player.onGround) {
                 player.animTimer += 0.22;
             } else {
                 player.animTimer = 0;
             }
 
-            // カメラ追従
             const targetCam = player.x - VIEW_W * 0.35;
             cameraX = Math.max(0, Math.min(targetCam, levelWidth - VIEW_W));
 
-            // パーティクル更新
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
                 p.x += p.vx;
@@ -1449,6 +1418,10 @@
 
         // 星形アイテムの描画
         function drawStarItem(it) {
+            if (it.life < 180 && Math.floor(it.life / 6) % 2 === 0) {
+                return;
+            }
+
             const cx = it.x + it.w / 2;
             const cy = it.y + it.h / 2;
             const outerR = 16;
@@ -1459,7 +1432,6 @@
             ctx.translate(cx, cy);
             ctx.rotate(Math.sin(it.rot) * 0.25);
 
-            // キラキラ光る色変化
             const pulse = Math.sin(Date.now() * 0.015);
             ctx.fillStyle = pulse > 0 ? '#fde047' : '#fef08a';
             ctx.strokeStyle = '#b45309';
@@ -1478,7 +1450,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // 可愛い目
             ctx.fillStyle = '#111';
             ctx.fillRect(-4, -3, 2.5, 5);
             ctx.fillRect(1.5, -3, 2.5, 5);
@@ -1498,7 +1469,6 @@
             ctx.save();
             ctx.translate(-Math.floor(cameraX), 0);
 
-            // 雲
             ctx.fillStyle = theme.cloud;
             for (const c of clouds) {
                 ctx.beginPath();
@@ -1508,7 +1478,6 @@
                 ctx.fill();
             }
 
-            // 丘
             ctx.fillStyle = theme.hill;
             const groundTopY = VIEW_H - TILE * 2 - 72;
             for (const h of hills) {
@@ -1520,7 +1489,6 @@
                 ctx.stroke();
             }
 
-            // ブロック描画
             for (const b of blocks) {
                 if (b.x + b.w < cameraX - 40 || b.x > cameraX + VIEW_W + 40) continue;
                 const by = b.y + b.bumpY;
@@ -1572,7 +1540,6 @@
                 }
             }
 
-            // コイン描画
             for (const c of collectibles) {
                 if (c.collected) continue;
                 ctx.fillStyle = '#facc15';
@@ -1584,14 +1551,12 @@
                 ctx.stroke();
             }
 
-            // 出現アイテム（星形アイテム）描画
             for (const it of items) {
                 if (it.active && it.type === 'star') {
                     drawStarItem(it);
                 }
             }
 
-            // ゴール旗と城
             ctx.fillStyle = '#e5e7eb';
             ctx.fillRect(goalFlag.x, goalFlag.y, 8, goalFlag.h);
             ctx.fillStyle = '#ef4444';
@@ -1601,7 +1566,7 @@
             ctx.lineTo(goalFlag.x + 8, goalFlag.y + 40);
             ctx.closePath();
             ctx.fill();
-            // 城
+
             const castleX = levelWidth - TILE * 5;
             const castleY = groundTopY - 100;
             ctx.fillStyle = '#6b7280';
@@ -1614,7 +1579,6 @@
             ctx.arc(castleX + 50, groundTopY, 22, Math.PI, 0);
             ctx.fill();
 
-            // 敵キャラクター描画
             for (const e of enemies) {
                 if (!e.alive) continue;
                 const eh = e.squished ? 12 : e.h;
@@ -1711,16 +1675,13 @@
                 }
             }
 
-            // プレイヤー描画 (小川くん)
             drawPlayer();
 
-            // パーティクル
             for (const p of particles) {
                 ctx.fillStyle = p.color;
                 ctx.fillRect(p.x, p.y, p.size, p.size);
             }
 
-            // フローティングテキスト
             ctx.font = 'bold 16px "DotGothic16", monospace';
             for (const ft of floatingTexts) {
                 ctx.fillStyle = '#000';
@@ -1733,19 +1694,16 @@
         }
 
         function drawPlayer() {
-            // 無敵時間中の点滅演出
             if (player.invincible > 0 && Math.floor(player.invincible / 4) % 2 === 0) {
                 return;
             }
 
             ctx.save();
-            // 描画の基準座標は通常サイズ（32x42）の足元中央に揃えて拡大倍率で調整する
             const cx = Math.floor(player.x + player.w / 2);
             const bottomY = Math.floor(player.y + player.h);
             const px = cx - 16;
             const py = bottomY - 42;
 
-            // 通常2.6倍、星取得でひと回り大きい3.35倍
             const scale = player.isBig ? 3.35 : 2.6;
             ctx.translate(cx, bottomY);
             if (player.crouching) {
@@ -1760,7 +1718,6 @@
             const bob = isMoving ? Math.abs(Math.sin(player.animTimer)) * 1.6 : 0;
             const jumpPose = !player.onGround && !player.crouching;
 
-            // ===== 足・靴・体・スーツ =====
             ctx.save();
             const bodyScale = 0.6;
             const bodyCX = px + 16.4;
@@ -1772,7 +1729,6 @@
             const leftLegOffset = jumpPose ? -3 : swing * 3.5;
             const rightLegOffset = jumpPose ? 3 : -swing * 3.5;
 
-            // ズボン
             ctx.fillStyle = '#A65E2E';
             ctx.strokeStyle = '#111';
             ctx.lineWidth = 1.2;
@@ -1785,7 +1741,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // 黒い革靴
             const drawShoe = (sx, sy) => {
                 ctx.fillStyle = '#222222';
                 ctx.strokeStyle = '#000';
@@ -1802,14 +1757,12 @@
             drawShoe(px + 12.2 + leftLegOffset, py + 39.8);
             drawShoe(px + 20.6 + rightLegOffset, py + 39.8);
 
-            // 体・スーツ
             const bodyY = py + 23.5 - bob;
             const armLift = jumpPose ? -2.5 : swing * 1.5;
             ctx.fillStyle = '#A65E2E';
             ctx.strokeStyle = '#111';
             ctx.lineWidth = 1.2;
 
-            // 左腕
             ctx.beginPath();
             ctx.moveTo(bodyCX - 6.5, bodyY + 1);
             ctx.lineTo(bodyCX - 11.2, bodyY + 4.5 + armLift);
@@ -1824,7 +1777,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // 右腕
             ctx.fillStyle = '#A65E2E';
             ctx.beginPath();
             ctx.moveTo(bodyCX + 6.5, bodyY + 1);
@@ -1840,14 +1792,12 @@
             ctx.fill();
             ctx.stroke();
 
-            // ジャケット本体
             ctx.fillStyle = '#A65E2E';
             ctx.beginPath();
             ctx.roundRect(bodyCX - 7.5, bodyY, 15, 10.5, 3);
             ctx.fill();
             ctx.stroke();
 
-            // ポケット線
             ctx.strokeStyle = '#111';
             ctx.lineWidth = 0.8;
             ctx.beginPath();
@@ -1857,7 +1807,6 @@
             ctx.lineTo(bodyCX + 3.8, bodyY + 7.4);
             ctx.stroke();
 
-            // 白いワイシャツ
             ctx.fillStyle = '#FFFFFF';
             ctx.beginPath();
             ctx.moveTo(bodyCX - 4.2, bodyY);
@@ -1866,7 +1815,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // 襟
             ctx.strokeStyle = '#111';
             ctx.lineWidth = 0.9;
             ctx.beginPath();
@@ -1878,7 +1826,6 @@
             ctx.lineTo(bodyCX, bodyY + 6.2);
             ctx.stroke();
 
-            // 赤いネクタイ
             ctx.fillStyle = '#D92B2B';
             ctx.beginPath();
             ctx.moveTo(bodyCX - 1.1, bodyY + 0.5);
@@ -1892,7 +1839,6 @@
             ctx.lineWidth = 0.6;
             ctx.stroke();
 
-            // ボタン
             ctx.fillStyle = '#111';
             ctx.beginPath();
             ctx.arc(bodyCX, bodyY + 7.6, 0.85, 0, Math.PI * 2);
@@ -1900,18 +1846,15 @@
 
             ctx.restore();
 
-            // ===== 頭部 =====
             const headCX = bodyCX;
             const headCY = py + 18.0 - bob * bodyScale;
 
-            // 両サイドの短髪
             ctx.fillStyle = '#555555';
             ctx.beginPath();
             ctx.ellipse(headCX - 10.6, headCY - 1.8, 2.8, 7.2, 0.12, 0, Math.PI * 2);
             ctx.ellipse(headCX + 10.6, headCY - 1.8, 2.8, 7.2, -0.12, 0, Math.PI * 2);
             ctx.fill();
 
-            // 耳
             const drawEar = (side) => {
                 const ex = headCX + side * 11.8;
                 const ey = headCY + 2.2;
@@ -1930,7 +1873,6 @@
             drawEar(-1);
             drawEar(1);
 
-            // 顔の輪郭
             ctx.fillStyle = '#FFE894';
             ctx.strokeStyle = '#111';
             ctx.lineWidth = 1.3;
@@ -1939,7 +1881,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // 頭頂部の髪
             ctx.strokeStyle = '#222';
             ctx.lineWidth = 0.9;
             for (let i = 0; i < 7; i++) {
@@ -1950,7 +1891,6 @@
                 ctx.stroke();
             }
 
-            // 眉
             const leftBrowGrad = ctx.createLinearGradient(headCX - 8.2, 0, headCX - 2.2, 0);
             leftBrowGrad.addColorStop(0, '#1f2937');
             leftBrowGrad.addColorStop(1, 'rgba(31,41,55,0.15)');
@@ -1975,7 +1915,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // メガネ
             ctx.strokeStyle = '#222';
             ctx.lineWidth = 1.0;
             ctx.beginPath();
@@ -1993,7 +1932,6 @@
             ctx.lineTo(headCX + 11.4, headCY - 0.1);
             ctx.stroke();
 
-            // 目
             ctx.strokeStyle = '#111';
             ctx.lineWidth = 1.1;
             ctx.beginPath();
@@ -2003,7 +1941,6 @@
             ctx.arc(headCX + 5, headCY + 1.6, 2.2, Math.PI * 1.12, Math.PI * 1.88);
             ctx.stroke();
 
-            // 鼻
             ctx.strokeStyle = '#333';
             ctx.lineWidth = 0.9;
             ctx.beginPath();
@@ -2013,7 +1950,6 @@
             ctx.quadraticCurveTo(headCX + 4.4, headCY + 4.8, headCX + 3.6, headCY + 3.4);
             ctx.stroke();
 
-            // 口
             ctx.fillStyle = '#FFFFFF';
             ctx.strokeStyle = '#333';
             ctx.lineWidth = 0.95;
@@ -2026,7 +1962,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // ほうれい線
             ctx.strokeStyle = '#333';
             ctx.lineWidth = 0.85;
             ctx.beginPath();
@@ -2045,7 +1980,6 @@
             requestAnimationFrame(gameLoop);
         }
 
-        // ボタンイベント
         startBtn.addEventListener('click', () => {
             sound.init();
             document.body.classList.remove('exit-mode');
@@ -2069,7 +2003,6 @@
             gameState = 'PLAYING';
         });
 
-        // ホーム画面に戻る処理
         function handleExitGame() {
             document.body.classList.remove('exit-mode');
             score = 0;
@@ -2097,7 +2030,7 @@
             }
             if (gameState === 'CLEAR' && stageIndex < STAGES.length - 1) {
                 stageIndex++;
-                loadStage(stageIndex, true); // 巨大化状態を引き継いで次のステージへ
+                loadStage(stageIndex, true);
             } else {
                 score = 0;
                 coins = 0;
@@ -2108,7 +2041,6 @@
             gameState = 'PLAYING';
         });
 
-        // 初期ステージを描画してループ開始
         window.onload = function () {
             loadStage(0, false);
             gameLoop();
