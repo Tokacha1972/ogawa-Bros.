@@ -294,6 +294,7 @@
     <div id="touch-controls" class="w-full max-w-4xl px-4 sm:px-8 py-3 sm:py-4 flex justify-between items-center mt-1 sm:mt-2 pb-[env(safe-area-inset-bottom,12px)]">
         <div id="dpad-zone" class="dpad-zone">
             <button id="btn-left" class="touch-btn" aria-label="左へ移動">◀</button>
+            <button id="btn-down" class="touch-btn text-sm" style="width: 56px; height: 56px;" aria-label="しゃがむ">▼</button>
             <button id="btn-right" class="touch-btn" aria-label="右へ移動">▶</button>
         </div>
         <div class="flex gap-3 sm:gap-4 items-center">
@@ -429,6 +430,7 @@
         const keys = {
             left: false,
             right: false,
+            down: false,
             jump: false,
             jumpPressed: false,
             dash: false
@@ -441,6 +443,7 @@
             }
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
             if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
             if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.dash = true;
             if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                 if (!keys.jump) keys.jumpPressed = true;
@@ -450,6 +453,7 @@
         window.addEventListener('keyup', (e) => {
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
             if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
             if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.dash = false;
             if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                 keys.jump = false;
@@ -459,6 +463,7 @@
         // タッチ操作ボタン要素の取得
         const dpadZone = document.getElementById('dpad-zone');
         const btnLeft = document.getElementById('btn-left');
+        const btnDown = document.getElementById('btn-down');
         const btnRight = document.getElementById('btn-right');
         const btnDash = document.getElementById('btn-dash');
         const btnJump = document.getElementById('btn-jump');
@@ -544,6 +549,7 @@
         }
         bindButton(btnDash, 'dash');
         bindButton(btnJump, 'jump');
+        bindButton(btnDown, 'down');
         btnLeft.addEventListener('mousedown', (e) => { e.preventDefault(); sound.init(); keys.left = true; btnLeft.classList.add('active'); });
         btnLeft.addEventListener('mouseup', () => { keys.left = false; btnLeft.classList.remove('active'); });
         btnLeft.addEventListener('mouseleave', () => { keys.left = false; btnLeft.classList.remove('active'); });
@@ -608,46 +614,92 @@
         let goalFlag = { x: 0, y: 0, h: 0 };
 
         /**
-         * ステージデータ定義 (1-1 と 1-2)
+         * ワールド別テーマ設定 & 全25ステージ（5ワールド×各5ステージ）生成
          */
-        const STAGES = [
-            {
-                name: '1-1',
-                sky: '#5c94fc',
-                map: [
-                    "................................................................................................",
-                    "................................................................................................",
-                    "................................................................................................",
-                    "................................................................................................",
-                    "....................?...................................BB?B....................................",
-                    "..............................CCC...............................................................",
-                    "..............?....B?S?B...............BB...B?B.................?...?...C.C.C.......F...........",
-                    "....................................................................................F...........",
-                    "........................................................T.......TTT.................F...........",
-                    "......E..............E..........T..........T...E...E....T.......TTT.......E...E.....F.....K.....",
-                    "GGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
-                    "GGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-                ]
-            },
-            {
-                name: '1-2',
-                sky: '#3b82f6',
-                map: [
-                    "........................................................................................................",
-                    "........................................................................................................",
-                    "........................................................................................................",
-                    "........................C.C.C...................................S.......................................",
-                    "...................BB?BB.....BB?BB.....................BBBB...BB?BB.....................................",
-                    ".........................................?...?.....................................C.C.C................",
-                    ".........?....B?B.................B?B....................................BBBB................F..........",
-                    "............................................E...E...............................E............F..........",
-                    "............................T..........GGGGGGGGGGG..........T.........T......................F..........",
-                    "......E....E...T...E...E....T....E......................E...T....E....T...E...E...E...E......F.....K....",
-                    "GGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
-                    "GGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-                ]
-            }
+        const WORLD_THEMES = [
+            { sky: '#5c94fc', hill: '#22c55e', hillStroke: '#15803d', ground: '#9a3412', groundTop: '#c2410c', groundBorder: '#431407', enemy: '#92400e', cloud: 'rgba(255,255,255,0.9)', enemySpeed: 1.4 }, // W1: 草原
+            { sky: '#fb923c', hill: '#d97706', hillStroke: '#92400e', ground: '#b45309', groundTop: '#f59e0b', groundBorder: '#78350f', enemy: '#78350f', cloud: 'rgba(255,237,213,0.85)', enemySpeed: 1.8 }, // W2: 夕暮れ砂漠
+            { sky: '#1e1b4b', hill: '#312e81', hillStroke: '#1e1b4b', ground: '#374151', groundTop: '#4b5563', groundBorder: '#111827', enemy: '#4c1d95', cloud: 'rgba(199,210,254,0.35)', enemySpeed: 2.1 }, // W3: 夜の地下
+            { sky: '#7dd3fc', hill: '#e0f2fe', hillStroke: '#38bdf8', ground: '#0284c7', groundTop: '#bae6fd', groundBorder: '#0369a1', enemy: '#1e3a8a', cloud: 'rgba(255,255,255,0.95)', enemySpeed: 2.4 }, // W4: 雪原
+            { sky: '#450a0a', hill: '#7f1d1d', hillStroke: '#dc2626', ground: '#292524', groundTop: '#57534e', groundBorder: '#0c0a09', enemy: '#b91c1c', cloud: 'rgba(254,202,202,0.3)', enemySpeed: 2.8 }   // W5: マグマ城
         ];
+
+        function generateAllStages() {
+            const list = [];
+            for (let w = 1; w <= 5; w++) {
+                const theme = WORLD_THEMES[w - 1];
+                for (let s = 1; s <= 5; s++) {
+                    const diff = (w - 1) * 5 + (s - 1); // 0〜24
+                    const cols = 88 + Math.min(diff * 2, 40);
+                    const rows = 12;
+                    const grid = Array.from({ length: rows }, () => Array(cols).fill('.'));
+
+                    // 地面の作成
+                    for (let c = 0; c < cols; c++) {
+                        grid[10][c] = 'G';
+                        grid[11][c] = 'G';
+                    }
+
+                    // 穴・土管・ブロック・敵・コインを難易度に応じて配置
+                    const gapChance = 0.08 + diff * 0.008;
+                    const enemyChance = 0.06 + diff * 0.006;
+                    const pipeChance = 0.04 + (s % 2) * 0.015;
+                    let c = 10;
+                    while (c < cols - 16) {
+                        const r = Math.random();
+                        if (r < gapChance) {
+                            // 穴（広さは難易度で最大3マス）
+                            const gapW = diff >= 10 && Math.random() < 0.4 ? 3 : 2;
+                            for (let g = 0; g < gapW && c + g < cols - 14; g++) {
+                                grid[10][c + g] = '.';
+                                grid[11][c + g] = '.';
+                            }
+                            // 穴の上にコインを置くことも
+                            if (Math.random() < 0.6) {
+                                grid[6][c] = 'C';
+                                if (c + 1 < cols - 14) grid[6][c + 1] = 'C';
+                            }
+                            c += gapW + 4;
+                        } else if (r < gapChance + pipeChance) {
+                            grid[9][c] = 'T';
+                            c += 5;
+                        } else {
+                            // ブロック列や高台
+                            if (Math.random() < 0.25) {
+                                const by = Math.random() < 0.5 ? 6 : 4;
+                                const bLen = 2 + (Math.random() < 0.5 ? 2 : 1);
+                                for (let b = 0; b < bLen && c + b < cols - 14; b++) {
+                                    grid[by][c + b] = (b === 1) ? (Math.random() < 0.2 ? 'S' : '?') : 'B';
+                                }
+                                if (Math.random() < 0.5) grid[by - 1][c + 1] = 'C';
+                            }
+                            // 敵の配置
+                            if (Math.random() < enemyChance) {
+                                grid[9][c] = 'E';
+                            }
+                            c += 2;
+                        }
+                    }
+
+                    // ゴール旗と城の位置を固定
+                    const flagCol = cols - 11;
+                    for (let fy = 6; fy <= 9; fy++) grid[fy][flagCol] = 'F';
+                    grid[9][cols - 5] = 'K';
+
+                    list.push({
+                        name: `${w}-${s}`,
+                        world: w,
+                        stage: s,
+                        theme,
+                        sky: theme.sky,
+                        map: grid.map(row => row.join(''))
+                    });
+                }
+            }
+            return list;
+        }
+
+        const STAGES = generateAllStages();
 
         function loadStage(idx) {
             const stage = STAGES[idx];
@@ -702,7 +754,7 @@
                     } else if (ch === 'E') {
                         enemies.push({
                             x, y: y + 6, w: 34, h: 34,
-                            vx: -1.4, vy: 0,
+                            vx: -(stage.theme ? stage.theme.enemySpeed : 1.4), vy: 0,
                             alive: true, squished: false, squishTimer: 0
                         });
                     } else if (ch === 'F') {
@@ -717,6 +769,9 @@
                 y: offsetY + 6 * TILE,
                 w: 32,
                 h: 42,
+                standH: 42,
+                crouchH: 24,
+                crouching: false,
                 vx: 0,
                 vy: 0,
                 facing: 1,
@@ -838,7 +893,23 @@
             const accel = player.onGround ? 0.45 : 0.3;
             const friction = player.onGround ? 0.82 : 0.94;
 
-            if (keys.left) {
+            // しゃがみ状態の切り替え（高さ変更時は足元位置を固定）
+            const wantsCrouch = keys.down && player.onGround;
+            if (wantsCrouch && !player.crouching) {
+                player.y += (player.standH - player.crouchH);
+                player.h = player.crouchH;
+                player.crouching = true;
+            } else if (!wantsCrouch && player.crouching) {
+                player.y -= (player.standH - player.crouchH);
+                player.h = player.standH;
+                player.crouching = false;
+            }
+
+            if (player.crouching) {
+                // しゃがみ中は減速して止まる
+                player.vx *= 0.8;
+                if (Math.abs(player.vx) < 0.1) player.vx = 0;
+            } else if (keys.left) {
                 player.vx -= accel;
                 player.facing = -1;
             } else if (keys.right) {
@@ -1037,6 +1108,7 @@
          */
         function draw() {
             const stage = STAGES[stageIndex] || STAGES[0];
+            const theme = stage.theme || WORLD_THEMES[0];
             ctx.fillStyle = stage.sky;
             ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
@@ -1044,7 +1116,7 @@
             ctx.translate(-Math.floor(cameraX), 0);
 
             // 雲
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.fillStyle = theme.cloud;
             for (const c of clouds) {
                 ctx.beginPath();
                 ctx.arc(c.x, c.y, 18, 0, Math.PI * 2);
@@ -1053,14 +1125,14 @@
                 ctx.fill();
             }
 
-            // 緑の丘
-            ctx.fillStyle = '#22c55e';
+            // 丘
+            ctx.fillStyle = theme.hill;
             const groundTopY = VIEW_H - TILE * 2 - 72;
             for (const h of hills) {
                 ctx.beginPath();
                 ctx.arc(h.x, groundTopY, h.w / 2, Math.PI, 0);
                 ctx.fill();
-                ctx.strokeStyle = '#15803d';
+                ctx.strokeStyle = theme.hillStroke;
                 ctx.lineWidth = 3;
                 ctx.stroke();
             }
@@ -1071,11 +1143,11 @@
                 const by = b.y + b.bumpY;
 
                 if (b.type === 'ground') {
-                    ctx.fillStyle = '#9a3412';
+                    ctx.fillStyle = theme.ground;
                     ctx.fillRect(b.x, by, b.w, b.h);
-                    ctx.fillStyle = '#c2410c';
+                    ctx.fillStyle = theme.groundTop;
                     ctx.fillRect(b.x + 2, by + 2, b.w - 4, b.h - 4);
-                    ctx.strokeStyle = '#431407';
+                    ctx.strokeStyle = theme.groundBorder;
                     ctx.lineWidth = 2;
                     ctx.strokeRect(b.x, by, b.w, b.h);
                 } else if (b.type === 'brick') {
@@ -1160,7 +1232,7 @@
                 if (!e.alive) continue;
                 const eh = e.squished ? 12 : e.h;
                 const ey = e.squished ? e.y + e.h - 12 : e.y;
-                ctx.fillStyle = '#92400e';
+                ctx.fillStyle = theme.enemy;
                 ctx.beginPath();
                 ctx.ellipse(e.x + e.w / 2, ey + eh / 2, e.w / 2, eh / 2, 0, 0, Math.PI * 2);
                 ctx.fill();
@@ -1208,13 +1280,17 @@
             // 向き反転とサイズ拡大（足元を基準に2倍サイズ＝2.6倍）
             const scale = 2.6;
             ctx.translate(cx, bottomY);
-            ctx.scale(player.facing === -1 ? -scale : scale, scale);
+            if (player.crouching) {
+                ctx.scale(player.facing === -1 ? -scale * 1.08 : scale * 1.08, scale * 0.65);
+            } else {
+                ctx.scale(player.facing === -1 ? -scale : scale, scale);
+            }
             ctx.translate(-cx, -bottomY);
 
-            const isMoving = Math.abs(player.vx) > 0.2 && player.onGround;
-            const swing = isMoving ? Math.sin(player.animTimer * 1.4) : 0;
-            const bob = isMoving ? Math.abs(Math.sin(player.animTimer * 1.4)) * 1.6 : 0;
-            const jumpPose = !player.onGround;
+            const isMoving = Math.abs(player.vx) > 0.2 && player.onGround && !player.crouching;
+            const swing = isMoving ? Math.sin(player.animTimer) : 0;
+            const bob = isMoving ? Math.abs(Math.sin(player.animTimer)) * 1.6 : 0;
+            const jumpPose = !player.onGround && !player.crouching;
 
             // ===== 足・靴・体・スーツ (顔以外の部分だけ足元基準で0.6倍に縮小) =====
             ctx.save();
