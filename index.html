@@ -7,7 +7,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="version" content="9.0">
+    <meta name="version" content="10.0">
     <title>超小川兄弟</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -64,8 +64,9 @@
         }
         .dpad-zone {
             display: flex;
-            gap: 12px;
+            gap: 8px;
             align-items: center;
+            padding: 8px 10px;
             touch-action: none;
         }
         .touch-btn {
@@ -131,10 +132,10 @@
             width: 100dvh;
             max-width: none;
             margin-top: 0;
-            padding: 8px 16px max(env(safe-area-inset-bottom, 8px), 8px);
-            pointer-events: none;
+            padding: 12px max(env(safe-area-inset-right, 28px), 28px) max(env(safe-area-inset-bottom, 12px), 12px) max(env(safe-area-inset-left, 28px), 28px);
+            pointer-events: auto;
             z-index: 40;
-            transform: translate(-50%, -50%) rotate(90deg) translateY(calc(50vw - 44px));
+            transform: translate(-50%, -50%) rotate(90deg) translateY(calc(50vw - 50px));
             transform-origin: center center;
         }
         body.force-landscape #touch-controls .dpad-zone,
@@ -286,7 +287,7 @@
                 <span class="hidden sm:inline"> / </span>スマホ: 下のボタン（マルチタッチ対応）
             </div>
             <div id="version-label" class="absolute bottom-2 right-3 text-xs sm:text-sm text-white/80 font-bold pointer-events-none" style="text-shadow: 1px 1px 0 #000;">
-                Ver. 9.0
+                Ver. 10.0
             </div>
         </div>
 
@@ -457,6 +458,7 @@
             down: false,
             jump: false,
             jumpPressed: false,
+            jumpBuffer: 0,
             dash: false
         };
 
@@ -502,7 +504,7 @@
             const leftRect = btnLeft.getBoundingClientRect();
             const rightRect = btnRight.getBoundingClientRect();
             const downRect = btnDown.getBoundingClientRect();
-            const pad = 12;
+            const pad = 18;
 
             for (let i = 0; i < touchList.length; i++) {
                 const t = touchList[i];
@@ -532,7 +534,7 @@
             let jumpActive = false;
             const dashRect = btnDash.getBoundingClientRect();
             const jumpRect = btnJump.getBoundingClientRect();
-            const pad = 16;
+            const pad = 24;
 
             for (let i = 0; i < touchList.length; i++) {
                 const t = touchList[i];
@@ -545,7 +547,10 @@
                     jumpActive = true;
                 }
             }
-            if (jumpActive && !keys.jump) keys.jumpPressed = true;
+            if (jumpActive && !keys.jump) {
+                keys.jumpPressed = true;
+                keys.jumpBuffer = 8; // 先行入力（着地直前でも反応）
+            }
             keys.dash = dashActive;
             keys.jump = jumpActive;
             btnDash.classList.toggle('active', dashActive);
@@ -1196,14 +1201,17 @@
             if (player.vx > maxSpeed) player.vx = maxSpeed;
             if (player.vx < -maxSpeed) player.vx = -maxSpeed;
 
+            if (keys.jumpBuffer > 0) keys.jumpBuffer--;
             if (isCrouchHop && player.onGround) {
                 // しゃがみながら小刻みに跳ねて横移動
                 player.vy = -5.8;
                 player.onGround = false;
+                keys.jumpBuffer = 0;
                 sound.jump();
-            } else if (keys.jumpPressed && player.onGround) {
+            } else if ((keys.jumpPressed || keys.jumpBuffer > 0) && player.onGround) {
                 player.vy = -14.5;
                 player.onGround = false;
+                keys.jumpBuffer = 0;
                 sound.jump();
             }
             keys.jumpPressed = false;
