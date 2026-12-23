@@ -641,11 +641,11 @@
                     }
 
                     // 穴・土管・ブロック・敵・コインを難易度に応じて配置
-                    // 1-1（diff === 0）は以前の優しい難易度になるよう設定し、徐々に難化させる
-                    const gapChance = diff === 0 ? 0.03 : 0.035 + diff * 0.006;
-                    const enemyChance = diff === 0 ? 0.04 : 0.045 + diff * 0.0055;
-                    const pipeChance = diff === 0 ? 0.03 : 0.035 + (s % 2) * 0.012;
-                    let c = diff === 0 ? 14 : 10;
+                    // 全体的にブロックと敵キャラクターの数を増やして難易度をアップ
+                    const gapChance = diff === 0 ? 0.035 : 0.045 + diff * 0.006;
+                    const enemyChance = diff === 0 ? 0.12 : 0.16 + diff * 0.012;
+                    const pipeChance = diff === 0 ? 0.03 : 0.04 + (s % 2) * 0.015;
+                    let c = diff === 0 ? 12 : 9;
                     while (c < cols - 16) {
                         const r = Math.random();
                         if (r < gapChance) {
@@ -660,19 +660,19 @@
                                 grid[6][c] = 'C';
                                 if (c + 1 < cols - 14) grid[6][c + 1] = 'C';
                             }
-                            c += gapW + (diff === 0 ? 7 : 4);
+                            c += gapW + (diff === 0 ? 5 : 3);
                         } else if (r < gapChance + pipeChance) {
                             grid[9][c] = 'T';
-                            c += 5;
+                            c += 4;
                         } else {
-                            // ブロック列や高台
-                            if (Math.random() < 0.25) {
+                            // ブロック列や高台（出現確率と長さをアップ）
+                            if (Math.random() < 0.5) {
                                 const by = Math.random() < 0.5 ? 6 : 4;
-                                const bLen = 2 + (Math.random() < 0.5 ? 2 : 1);
+                                const bLen = 3 + (Math.random() < 0.5 ? 2 : 1);
                                 for (let b = 0; b < bLen && c + b < cols - 14; b++) {
-                                    grid[by][c + b] = (b === 1) ? (Math.random() < 0.2 ? 'S' : '?') : 'B';
+                                    grid[by][c + b] = (b === 1 || b === 3) ? (Math.random() < 0.2 ? 'S' : '?') : 'B';
                                 }
-                                if (Math.random() < 0.5) grid[by - 1][c + 1] = 'C';
+                                if (Math.random() < 0.6) grid[by - 1][c + 1] = 'C';
                             }
                             // 敵の配置（ワールドが増えるごとに新しい敵タイプが解禁される）
                             if (Math.random() < enemyChance) {
@@ -685,7 +685,7 @@
                                 const codeMap = { goomba: 'E', flyer: 'P', spiky: 'X', jumper: 'J', ghost: 'O' };
                                 grid[9][c] = codeMap[chosen];
                             }
-                            c += diff === 0 ? 3 : 2;
+                            c += diff === 0 ? 2 : 2;
                         }
                     }
 
