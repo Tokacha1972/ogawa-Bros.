@@ -7,7 +7,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="version" content="11.0">
+    <meta name="version" content="12.0">
     <title>超小川兄弟</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -273,7 +273,7 @@
         </div>
 
         <!-- ミュートボタン & 縦横切替ボタン -->
-        <div id="top-controls" class="absolute top-3 right-3 sm:top-12 sm:right-4 z-50 flex gap-2 pointer-events-auto">
+        <div id="top-controls" class="absolute top-3 right-3 sm:top-12 sm:right-4 z-[60] flex gap-2 pointer-events-auto">
             <button id="orient-btn" class="bg-black/60 hover:bg-black/80 border-2 border-white/80 rounded-full px-3 h-9 flex items-center justify-center text-xs sm:text-sm font-bold text-white shadow-lg transition" title="縦画面・横画面切替">
                 🔄 縦画面へ
             </button>
@@ -283,7 +283,7 @@
         </div>
 
         <!-- タイトル画面 -->
-        <div id="title-screen" class="absolute inset-0 flex flex-col items-center justify-center bg-black/40 z-20 p-4 text-center">
+        <div id="title-screen" class="absolute inset-0 flex flex-col items-center justify-center bg-black/40 z-50 p-4 text-center pointer-events-auto">
             <div class="bg-red-600/95 border-4 border-yellow-300 rounded-xl p-5 sm:p-8 shadow-2xl mb-3 transform -rotate-1">
                 <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-yellow-300 tracking-wider leading-tight" style="text-shadow: 4px 4px 0 #000;">
                     <ruby>超<rt>スーパー</rt></ruby><ruby>小川<rt>おがわ</rt></ruby><ruby>兄弟<rt>ブラザーズ</rt></ruby>
@@ -300,21 +300,21 @@
                 <span class="hidden sm:inline"> / </span>スマホ: 下のボタン（マルチタッチ対応）
             </div>
             <div id="version-label" class="absolute bottom-2 right-3 text-xs sm:text-sm text-white/80 font-bold pointer-events-none" style="text-shadow: 1px 1px 0 #000;">
-                Ver. 11.0
+                Ver. 12.0
             </div>
         </div>
 
         <!-- メッセージ・オーバーレイ画面 (ゲームオーバー / クリア / ステージ開始) -->
-        <div id="overlay-screen" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/75 z-20 p-4 text-center">
+        <div id="overlay-screen" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/75 z-50 p-4 text-center pointer-events-auto">
             <h2 id="overlay-title" class="text-3xl sm:text-5xl text-yellow-300 mb-4" style="text-shadow: 3px 3px 0 #000;">
                 ゲームオーバー
             </h2>
             <p id="overlay-message" class="text-lg sm:text-2xl text-white mb-6"></p>
             <div class="flex flex-col sm:flex-row gap-3 items-center justify-center">
-                <button id="retry-btn" class="pixel-btn text-white text-lg sm:text-xl px-8 py-3 rounded-lg cursor-pointer">
+                <button id="retry-btn" class="pixel-btn text-white text-lg sm:text-xl px-8 py-3 rounded-lg cursor-pointer pointer-events-auto" style="touch-action: manipulation;">
                     もう一度あそぶ
                 </button>
-                <button id="overlay-exit-btn" class="hidden bg-gray-700 hover:bg-gray-600 text-white border-2 border-white/80 text-base sm:text-lg px-6 py-3 rounded-lg cursor-pointer shadow-md transition">
+                <button id="overlay-exit-btn" class="hidden bg-gray-700 hover:bg-gray-600 text-white border-2 border-white/80 text-base sm:text-lg px-6 py-3 rounded-lg cursor-pointer shadow-md transition pointer-events-auto" style="touch-action: manipulation;">
                     ホーム画面に戻る
                 </button>
             </div>
@@ -571,6 +571,7 @@
         }
 
         const handleMultiTouch = (e) => {
+            if (gameState !== 'PLAYING') return;
             e.preventDefault();
             sound.init();
             updateDpadFromTouches(e.touches);
