@@ -641,15 +641,16 @@
                     }
 
                     // 穴・土管・ブロック・敵・コインを難易度に応じて配置
-                    const gapChance = 0.08 + diff * 0.008;
-                    const enemyChance = 0.06 + diff * 0.006;
-                    const pipeChance = 0.04 + (s % 2) * 0.015;
-                    let c = 10;
+                    // 1-1（diff === 0）は以前の優しい難易度になるよう設定し、徐々に難化させる
+                    const gapChance = diff === 0 ? 0.03 : 0.035 + diff * 0.006;
+                    const enemyChance = diff === 0 ? 0.04 : 0.045 + diff * 0.0055;
+                    const pipeChance = diff === 0 ? 0.03 : 0.035 + (s % 2) * 0.012;
+                    let c = diff === 0 ? 14 : 10;
                     while (c < cols - 16) {
                         const r = Math.random();
                         if (r < gapChance) {
-                            // 穴（広さは難易度で最大3マス）
-                            const gapW = diff >= 10 && Math.random() < 0.4 ? 3 : 2;
+                            // 穴（1-1は必ず2マス、難易度が上がると3マスも出現）
+                            const gapW = (diff >= 10 && Math.random() < 0.35) ? 3 : 2;
                             for (let g = 0; g < gapW && c + g < cols - 14; g++) {
                                 grid[10][c + g] = '.';
                                 grid[11][c + g] = '.';
@@ -659,7 +660,7 @@
                                 grid[6][c] = 'C';
                                 if (c + 1 < cols - 14) grid[6][c + 1] = 'C';
                             }
-                            c += gapW + 4;
+                            c += gapW + (diff === 0 ? 7 : 4);
                         } else if (r < gapChance + pipeChance) {
                             grid[9][c] = 'T';
                             c += 5;
@@ -673,11 +674,18 @@
                                 }
                                 if (Math.random() < 0.5) grid[by - 1][c + 1] = 'C';
                             }
-                            // 敵の配置
+                            // 敵の配置（ワールドが増えるごとに新しい敵タイプが解禁される）
                             if (Math.random() < enemyChance) {
-                                grid[9][c] = 'E';
+                                const pool = ['goomba'];
+                                if (w >= 2) pool.push('flyer');
+                                if (w >= 3) pool.push('spiky');
+                                if (w >= 4) pool.push('jumper');
+                                if (w >= 5) pool.push('ghost');
+                                const chosen = pool[Math.floor(Math.random() * pool.length)];
+                                const codeMap = { goomba: 'E', flyer: 'P', spiky: 'X', jumper: 'J', ghost: 'O' };
+                                grid[9][c] = codeMap[chosen];
                             }
-                            c += 2;
+                            c += diff === 0 ? 3 : 2;
                         }
                     }
 
@@ -751,10 +759,18 @@
                         blocks.push({ x, y, w: TILE, h: TILE * 2, type: 'pipe', bumpY: 0 });
                     } else if (ch === 'C') {
                         collectibles.push({ x: x + 10, y: y + 8, w: 20, h: 24, type: 'coin', collected: false });
-                    } else if (ch === 'E') {
+                    } else if (['E', 'P', 'X', 'J', 'O'].includes(ch)) {
+                        const baseSpeed = stage.theme ? stage.theme.enemySpeed : 1.4;
+                        const kindMap = { E: 'goomba', P: 'flyer', X: 'spiky', J: 'jumper', O: 'ghost' };
+                        const kind = kindMap[ch];
+                        const startY = (kind === 'flyer' || kind === 'ghost') ? y - TILE * 1.8 : y + 6;
                         enemies.push({
-                            x, y: y + 6, w: 34, h: 34,
-                            vx: -(stage.theme ? stage.theme.enemySpeed : 1.4), vy: 0,
+                            x, y: startY, baseY: startY, w: 34, h: 34,
+                            vx: -(kind === 'spiky' ? baseSpeed * 0.85 : kind === 'ghost' ? baseSpeed * 0.75 : baseSpeed),
+                            vy: 0,
+                            kind,
+                            wavePhase: Math.random() * Math.PI * 2,
+                            jumpCooldown: 60 + Math.floor(Math.random() * 60),
                             alive: true, squished: false, squishTimer: 0
                         });
                     } else if (ch === 'F') {
@@ -1031,21 +1047,42 @@
                 }
 
                 if (e.x < cameraX + VIEW_W + 120 && e.x + e.w > cameraX - 120) {
-                    e.x += e.vx;
-                    for (const b of blocks) {
-                        if (rectsOverlap(e, b)) {
-                            if (e.vx > 0) e.x = b.x - e.w;
-                            else e.x = b.x + b.w;
-                            e.vx *= -1;
+                    if (e.kind === 'flyer') {
+                        // パタパタ（上下にふわふわ飛びながら横移動）
+                        e.wavePhase += 0.06;
+                        e.x += e.vx;
+                        e.y = e.baseY + Math.sin(e.wavePhase) * 32;
+                    } else if (e.kind === 'ghost') {
+                        // ゴースト（空を漂いながらプレイヤーの高さへ少し追尾）
+                        e.wavePhase += 0.05;
+                        e.x += e.vx;
+                        const targetY = player.y - 6;
+                        e.y += (targetY - e.y) * 0.015 + Math.sin(e.wavePhase) * 0.8;
+                    } else {
+                        // 地上を移動する敵（goomba / spiky / jumper）
+                        e.x += e.vx;
+                        for (const b of blocks) {
+                            if (rectsOverlap(e, b)) {
+                                if (e.vx > 0) e.x = b.x - e.w;
+                                else e.x = b.x + b.w;
+                                e.vx *= -1;
+                            }
                         }
-                    }
-                    e.vy += gravity;
-                    e.y += e.vy;
-                    for (const b of blocks) {
-                        if (rectsOverlap(e, b)) {
-                            if (e.vy > 0) {
-                                e.y = b.y - e.h;
-                                e.vy = 0;
+                        if (e.kind === 'jumper') {
+                            e.jumpCooldown--;
+                            if (e.jumpCooldown <= 0 && e.vy === 0) {
+                                e.vy = -10.5;
+                                e.jumpCooldown = 75 + Math.floor(Math.random() * 45);
+                            }
+                        }
+                        e.vy += gravity;
+                        e.y += e.vy;
+                        for (const b of blocks) {
+                            if (rectsOverlap(e, b)) {
+                                if (e.vy > 0) {
+                                    e.y = b.y - e.h;
+                                    e.vy = 0;
+                                }
                             }
                         }
                     }
@@ -1054,13 +1091,13 @@
                     // プレイヤーとの接触
                     if (rectsOverlap(player, e)) {
                         const isStomp = player.vy > 0 && (player.y + player.h - player.vy) <= e.y + e.h * 0.55;
-                        if (isStomp) {
+                        if (isStomp && e.kind !== 'spiky' && e.kind !== 'ghost') {
                             e.squished = true;
                             e.squishTimer = 25;
                             player.vy = -8.5;
-                            score += 100;
+                            score += e.kind === 'goomba' ? 100 : 200;
                             sound.stomp();
-                            addFloatingText('+100', e.x, e.y - 10, '#fff');
+                            addFloatingText(e.kind === 'goomba' ? '+100' : '+200', e.x, e.y - 10, '#fff');
                             spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#b45309', 6);
                             updateHUD();
                         } else {
@@ -1146,7 +1183,7 @@
                     ctx.fillStyle = theme.ground;
                     ctx.fillRect(b.x, by, b.w, b.h);
                     ctx.fillStyle = theme.groundTop;
-                    ctx.fillRect(b.x + 2, by + 2, b.w - 4, b.h - 4);
+                    ctx.fillRect(b.x, by, b.w, 6);
                     ctx.strokeStyle = theme.groundBorder;
                     ctx.lineWidth = 2;
                     ctx.strokeRect(b.x, by, b.w, b.h);
@@ -1165,87 +1202,165 @@
                     ctx.lineTo(b.x + b.w / 4, by + b.h);
                     ctx.stroke();
                 } else if (b.type === 'question') {
-                    ctx.fillStyle = b.used ? '#78350f' : '#eab308';
+                    ctx.fillStyle = b.used ? '#78716c' : '#eab308';
                     ctx.fillRect(b.x, by, b.w, b.h);
-                    ctx.strokeStyle = b.used ? '#451a03' : '#fef08a';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(b.x + 1, by + 1, b.w - 2, b.h - 2);
+                    ctx.strokeStyle = '#451a03';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(b.x, by, b.w, b.h);
                     if (!b.used) {
                         ctx.fillStyle = '#fff';
-                        ctx.font = 'bold 24px "DotGothic16", monospace';
-                        ctx.fillText('?', b.x + 13, by + 29);
+                        ctx.font = 'bold 22px "DotGothic16", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('?', b.x + b.w / 2, by + 28);
+                        ctx.textAlign = 'left';
                     }
                 } else if (b.type === 'pipe') {
                     ctx.fillStyle = '#16a34a';
-                    ctx.fillRect(b.x + 4, by + 16, b.w - 8, b.h - 16);
+                    ctx.fillRect(b.x + 2, by + 12, b.w - 4, b.h - 12);
                     ctx.fillStyle = '#22c55e';
-                    ctx.fillRect(b.x, by, b.w, 16);
+                    ctx.fillRect(b.x - 4, by, b.w + 8, 16);
                     ctx.strokeStyle = '#14532d';
                     ctx.lineWidth = 2;
-                    ctx.strokeRect(b.x, by, b.w, 16);
-                    ctx.strokeRect(b.x + 4, by + 16, b.w - 8, b.h - 16);
+                    ctx.strokeRect(b.x + 2, by + 12, b.w - 4, b.h - 12);
+                    ctx.strokeRect(b.x - 4, by, b.w + 8, 16);
                 }
             }
 
-            // ゴールフラッグと城
-            ctx.fillStyle = '#e5e7eb';
-            ctx.fillRect(goalFlag.x, goalFlag.y - 100, 6, goalFlag.h + 100);
-            ctx.fillStyle = '#22c55e';
-            ctx.beginPath();
-            ctx.arc(goalFlag.x + 3, goalFlag.y - 102, 8, 0, Math.PI * 2);
-            ctx.fill();
-            // 旗
-            ctx.fillStyle = '#ef4444';
-            ctx.beginPath();
-            ctx.moveTo(goalFlag.x + 6, goalFlag.y - 90);
-            ctx.lineTo(goalFlag.x + 44, goalFlag.y - 72);
-            ctx.lineTo(goalFlag.x + 6, goalFlag.y - 54);
-            ctx.fill();
-
-            // 城
-            const castleX = goalFlag.x + 90;
-            const castleY = groundTopY - 110;
-            ctx.fillStyle = '#9ca3af';
-            ctx.fillRect(castleX, castleY, 100, 110);
-            ctx.fillStyle = '#1f2937';
-            ctx.fillRect(castleX + 35, castleY + 60, 30, 50);
-            ctx.fillStyle = '#6b7280';
-            for (let i = 0; i < 5; i++) {
-                ctx.fillRect(castleX + i * 22, castleY - 14, 14, 14);
-            }
-
-            // コイン
-            const pulse = Math.sin(Date.now() * 0.008) * 3;
+            // コイン描画
             for (const c of collectibles) {
                 if (c.collected) continue;
                 ctx.fillStyle = '#facc15';
                 ctx.beginPath();
-                ctx.ellipse(c.x + c.w / 2, c.y + c.h / 2, (c.w / 2) - Math.abs(pulse) * 0.5, c.h / 2, 0, 0, Math.PI * 2);
+                ctx.ellipse(c.x + c.w / 2, c.y + c.h / 2, c.w / 2, c.h / 2, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.strokeStyle = '#a16207';
                 ctx.lineWidth = 2;
                 ctx.stroke();
             }
 
-            // 敵 (クリボー風キノコエネミー)
+            // ゴール旗と城
+            ctx.fillStyle = '#e5e7eb';
+            ctx.fillRect(goalFlag.x, goalFlag.y, 8, goalFlag.h);
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(goalFlag.x + 8, goalFlag.y + 8);
+            ctx.lineTo(goalFlag.x + 48, goalFlag.y + 24);
+            ctx.lineTo(goalFlag.x + 8, goalFlag.y + 40);
+            ctx.closePath();
+            ctx.fill();
+            // 城
+            const castleX = levelWidth - TILE * 5;
+            const castleY = groundTopY - 100;
+            ctx.fillStyle = '#6b7280';
+            ctx.fillRect(castleX, castleY, 100, 100);
+            ctx.fillRect(castleX - 10, castleY - 20, 30, 30);
+            ctx.fillRect(castleX + 35, castleY - 30, 30, 40);
+            ctx.fillRect(castleX + 80, castleY - 20, 30, 30);
+            ctx.fillStyle = '#1f2937';
+            ctx.beginPath();
+            ctx.arc(castleX + 50, groundTopY, 22, Math.PI, 0);
+            ctx.fill();
+
+            // 敵キャラクター描画 (ワールドごとに種類が増加)
             for (const e of enemies) {
                 if (!e.alive) continue;
                 const eh = e.squished ? 12 : e.h;
                 const ey = e.squished ? e.y + e.h - 12 : e.y;
-                ctx.fillStyle = theme.enemy;
-                ctx.beginPath();
-                ctx.ellipse(e.x + e.w / 2, ey + eh / 2, e.w / 2, eh / 2, 0, 0, Math.PI * 2);
-                ctx.fill();
-                if (!e.squished) {
+
+                if (e.kind === 'flyer') {
+                    // パタパタ（羽根付き）
+                    const wingY = Math.sin(Date.now() * 0.015) * 6;
                     ctx.fillStyle = '#fff';
-                    ctx.fillRect(e.x + 8, ey + 10, 6, 8);
-                    ctx.fillRect(e.x + 20, ey + 10, 6, 8);
+                    ctx.beginPath();
+                    ctx.ellipse(e.x + 2, ey + 8 + wingY, 10, 6, -0.4, 0, Math.PI * 2);
+                    ctx.ellipse(e.x + e.w - 2, ey + 8 + wingY, 10, 6, 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath();
+                    ctx.ellipse(e.x + e.w / 2, ey + eh / 2, e.w / 2, eh / 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (!e.squished) {
+                        ctx.fillStyle = '#fff';
+                        ctx.fillRect(e.x + 8, ey + 10, 6, 8);
+                        ctx.fillRect(e.x + 20, ey + 10, 6, 8);
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(e.x + 10, ey + 12, 3, 5);
+                        ctx.fillRect(e.x + 22, ey + 12, 3, 5);
+                    }
+                } else if (e.kind === 'spiky') {
+                    // トゲゾー（踏みつけ不可・甲羅にトゲ）
+                    ctx.fillStyle = '#7f1d1d';
+                    ctx.beginPath();
+                    ctx.arc(e.x + e.w / 2, ey + eh / 2 + 4, e.w / 2, Math.PI, 0);
+                    ctx.lineTo(e.x + e.w, ey + eh);
+                    ctx.lineTo(e.x, ey + eh);
+                    ctx.closePath();
+                    ctx.fill();
+                    // トゲ
+                    ctx.fillStyle = '#fef3c7';
+                    for (let i = 0; i < 3; i++) {
+                        const sx = e.x + 7 + i * 10;
+                        ctx.beginPath();
+                        ctx.moveTo(sx - 4, ey + 10);
+                        ctx.lineTo(sx, ey - 2);
+                        ctx.lineTo(sx + 4, ey + 10);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(e.x + 8, ey + 16, 6, 6);
+                    ctx.fillRect(e.x + 20, ey + 16, 6, 6);
                     ctx.fillStyle = '#000';
-                    ctx.fillRect(e.x + 10, ey + 12, 3, 5);
-                    ctx.fillRect(e.x + 22, ey + 12, 3, 5);
-                    ctx.fillStyle = '#451a03';
-                    ctx.fillRect(e.x + 4, ey + eh - 6, 10, 6);
-                    ctx.fillRect(e.x + e.w - 14, ey + eh - 6, 10, 6);
+                    ctx.fillRect(e.x + 9, ey + 18, 3, 4);
+                    ctx.fillRect(e.x + 21, ey + 18, 3, 4);
+                } else if (e.kind === 'jumper') {
+                    // ジャンパー（カエル風）
+                    ctx.fillStyle = '#15803d';
+                    ctx.beginPath();
+                    ctx.roundRect(e.x + 2, ey + 4, e.w - 4, eh - 4, 10);
+                    ctx.fill();
+                    if (!e.squished) {
+                        ctx.fillStyle = '#fef08a';
+                        ctx.beginPath();
+                        ctx.arc(e.x + 10, ey + 6, 5, 0, Math.PI * 2);
+                        ctx.arc(e.x + e.w - 10, ey + 6, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(e.x + 9, ey + 5, 3, 3);
+                        ctx.fillRect(e.x + e.w - 12, ey + 5, 3, 3);
+                    }
+                } else if (e.kind === 'ghost') {
+                    // ゴースト（半透明で漂う）
+                    ctx.fillStyle = 'rgba(243, 244, 246, 0.85)';
+                    ctx.beginPath();
+                    ctx.arc(e.x + e.w / 2, ey + eh / 2, e.w / 2, Math.PI, 0);
+                    ctx.lineTo(e.x + e.w, ey + eh);
+                    ctx.lineTo(e.x + e.w * 0.75, ey + eh - 6);
+                    ctx.lineTo(e.x + e.w * 0.5, ey + eh);
+                    ctx.lineTo(e.x + e.w * 0.25, ey + eh - 6);
+                    ctx.lineTo(e.x, ey + eh);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#dc2626';
+                    ctx.fillRect(e.x + 9, ey + 12, 5, 6);
+                    ctx.fillRect(e.x + 20, ey + 12, 5, 6);
+                } else {
+                    // クリボー風キノコエネミー
+                    ctx.fillStyle = theme.enemy;
+                    ctx.beginPath();
+                    ctx.ellipse(e.x + e.w / 2, ey + eh / 2, e.w / 2, eh / 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (!e.squished) {
+                        ctx.fillStyle = '#fff';
+                        ctx.fillRect(e.x + 8, ey + 10, 6, 8);
+                        ctx.fillRect(e.x + 20, ey + 10, 6, 8);
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(e.x + 10, ey + 12, 3, 5);
+                        ctx.fillRect(e.x + 22, ey + 12, 3, 5);
+                        ctx.fillStyle = '#451a03';
+                        ctx.fillRect(e.x + 4, ey + eh - 6, 10, 6);
+                        ctx.fillRect(e.x + e.w - 14, ey + eh - 6, 10, 6);
+                    }
                 }
             }
 
