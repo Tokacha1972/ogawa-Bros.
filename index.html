@@ -668,10 +668,10 @@
                         return ['G', 'B', '?', 'T'].includes(grid[r][c]);
                     };
 
-                    // ハテナブロックは少なめ（1ステージあたり概ね5〜8個程度に抑制）
+                    // ハテナブロックの目標数は1ステージ20個
                     let questionCount = 0;
-                    const maxQuestionBlocks = 6 + Math.floor(Math.random() * 3); // 6〜8個
-                    const maybePlaceQuestion = (r, c, chance = 0.28) => {
+                    const maxQuestionBlocks = 20;
+                    const maybePlaceQuestion = (r, c, chance = 0.5) => {
                         if (questionCount < maxQuestionBlocks && Math.random() < chance) {
                             setTile(r, c, '?');
                             questionCount++;
@@ -696,7 +696,7 @@
                             setTile(7, c + 2, 'B');
                             // 中段の長い通路
                             for (let k = 3; k <= 8; k++) {
-                                if (k === 5) maybePlaceQuestion(5, c + k, 0.35);
+                                if (k === 5) maybePlaceQuestion(5, c + k, 0.5);
                                 else setTile(5, c + k, 'B');
                             }
                             // 仕切り壁（下段を塞ぎ、上段経由させる）
@@ -709,11 +709,10 @@
                             // 出口側の降り足場
                             setTile(7, c + 10, 'B');
                             setTile(7, c + 11, 'B');
-                            // 敵を複数配置（地上＋中段）
+                            // 敵を配置（少し減らしたバランス）
                             setTile(9, c + 3, pickEnemyCode());
                             setTile(4, c + 5, pickEnemyCode());
-                            setTile(9, c + 9, pickEnemyCode());
-                            if (Math.random() < 0.7) setTile(4, c + 8, pickEnemyCode());
+                            if (Math.random() < 0.5) setTile(9, c + 9, pickEnemyCode());
                             c += wSec;
 
                         } else if (pattern === 1) {
@@ -725,9 +724,9 @@
                             setTile(6, c + 3, 'B');
                             setTile(6, c + 4, 'B');
                             setTile(4, c + 5, 'B');
-                            maybePlaceQuestion(4, c + 6, 0.35);
+                            maybePlaceQuestion(4, c + 6, 0.5);
                             setTile(4, c + 7, 'B');
-                            // 中央の縦壁（下は2マス空けてくぐれるトンネルにするか、完全に塞ぐ）
+                            // 中央の縦壁
                             setTile(7, c + 6, 'B');
                             setTile(8, c + 6, 'B');
                             setTile(9, c + 6, 'B');
@@ -740,7 +739,6 @@
                             // 敵
                             setTile(9, c + 3, pickEnemyCode());
                             setTile(3, c + 7, pickEnemyCode());
-                            setTile(9, c + 8, pickEnemyCode());
                             setTile(9, c + 10, pickEnemyCode());
                             c += wSec;
 
@@ -763,7 +761,7 @@
                             setTile(7, c + 1, 'B');
                             setTile(7, c + 2, 'B');
                             setTile(5, c + 4, 'B');
-                            maybePlaceQuestion(5, c + 5, 0.3);
+                            maybePlaceQuestion(5, c + 5, 0.5);
                             setTile(5, c + 6, 'B');
                             setTile(3, c + 7, 'B');
                             setTile(3, c + 8, 'B');
@@ -772,10 +770,9 @@
                             // コイン
                             setTile(2, c + 7, 'C');
                             setTile(2, c + 8, 'C');
-                            // 敵（地上の中州＋足場の上）
+                            // 敵
                             setTile(9, c + 7, pickEnemyCode());
                             setTile(4, c + 5, pickEnemyCode());
-                            setTile(9, c + 12, pickEnemyCode());
                             c += wSec;
 
                         } else if (pattern === 3) {
@@ -788,14 +785,13 @@
                             }
                             // 上段の天井・足場（r=4）
                             for (let k = 3; k <= 10; k++) {
-                                if (k === 6) maybePlaceQuestion(4, c + k, 0.35);
+                                if (k === 6) maybePlaceQuestion(4, c + k, 0.5);
                                 else setTile(4, c + k, 'B');
                             }
                             // 上段の仕切り
                             setTile(6, c + 9, 'B');
-                            // 下段トンネルと上段に敵を配置
+                            // 敵
                             setTile(9, c + 3, pickEnemyCode());
-                            setTile(9, c + 8, pickEnemyCode());
                             setTile(6, c + 4, pickEnemyCode());
                             setTile(3, c + 7, pickEnemyCode());
                             // コイン
@@ -809,16 +805,15 @@
                             setTile(9, c + 2, 'T');
                             setTile(6, c + 4, 'B');
                             setTile(6, c + 5, 'B');
-                            maybePlaceQuestion(6, c + 6, 0.3);
+                            maybePlaceQuestion(6, c + 6, 0.5);
                             setTile(3, c + 7, 'B');
                             setTile(3, c + 8, 'B');
                             setTile(3, c + 9, 'B');
                             setTile(9, c + 8, 'T');
                             // コイン
                             setTile(2, c + 8, 'C');
-                            // 敵（土管の間と高台の上）
+                            // 敵
                             setTile(9, c + 5, pickEnemyCode());
-                            setTile(9, c + 6, pickEnemyCode());
                             setTile(5, c + 5, pickEnemyCode());
                             setTile(2, c + 9, pickEnemyCode());
                             c += wSec;
@@ -831,22 +826,21 @@
                             setTile(5, c + 3, 'B');
                             setTile(5, c + 4, 'B');
                             setTile(7, c + 6, 'B');
-                            maybePlaceQuestion(7, c + 7, 0.3);
+                            maybePlaceQuestion(7, c + 7, 0.5);
                             setTile(4, c + 8, 'B');
                             setTile(4, c + 9, 'B');
                             setTile(7, c + 10, 'B');
-                            // 地上に敵を密集させる
+                            // 敵
                             setTile(9, c + 2, pickEnemyCode());
-                            setTile(9, c + 5, pickEnemyCode());
                             setTile(9, c + 8, pickEnemyCode());
                             setTile(4, c + 4, pickEnemyCode());
                             c += wSec;
                         }
                     }
 
-                    // さらに追加の敵をランダムに配置（ステージ1からしっかり敵が多いバランス）
-                    const extraEnemyChance = 0.14 + diff * 0.008;
-                    for (let col = 10; col < cols - 15; col += 2) {
+                    // 追加の敵をランダムに配置（敵の数を少し減らしたバランス）
+                    const extraEnemyChance = 0.07 + diff * 0.004;
+                    for (let col = 10; col < cols - 15; col += 3) {
                         if (Math.random() < extraEnemyChance) {
                             // 地上またはブロックの上の空きマスを探して配置
                             const candidates = [];
@@ -863,6 +857,27 @@
                                 grid[targetR][col] = pickEnemyCode();
                             }
                         }
+                    }
+
+                    // ハテナブロックがちょうど20個になるように調整
+                    const brickCandidates = [];
+                    for (let r = 1; r <= 8; r++) {
+                        for (let col = 4; col < cols - 14; col++) {
+                            if (grid[r][col] === 'B') {
+                                brickCandidates.push([r, col]);
+                            }
+                        }
+                    }
+                    // シャッフル
+                    for (let i = brickCandidates.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [brickCandidates[i], brickCandidates[j]] = [brickCandidates[j], brickCandidates[i]];
+                    }
+                    let bcIdx = 0;
+                    while (questionCount < maxQuestionBlocks && bcIdx < brickCandidates.length) {
+                        const [r, col] = brickCandidates[bcIdx++];
+                        grid[r][col] = '?';
+                        questionCount++;
                     }
 
                     // ゴール旗と城の位置を固定
@@ -943,7 +958,7 @@
                     } else if (ch === 'B') {
                         blocks.push({ x, y, w: TILE, h: TILE, type: 'brick', bumpY: 0 });
                     } else if (ch === '?') {
-                        blocks.push({ x, y, w: TILE, h: TILE, type: 'question', used: false, bumpY: 0 });
+                        blocks.push({ x, y, w: TILE, h: TILE, type: 'question', used: false, hasStar: false, bumpY: 0 });
                     } else if (ch === 'T') {
                         blocks.push({ x, y, w: TILE, h: TILE * 2, type: 'pipe', bumpY: 0 });
                     } else if (ch === 'C') {
@@ -966,6 +981,16 @@
                         goalFlag.x = x + TILE / 2 - 4;
                     }
                 }
+            }
+
+            // 1ステージ内のハテナブロックからランダムに2個だけ星形アイテム入りにする
+            const qBlocks = blocks.filter(b => b.type === 'question');
+            for (let i = qBlocks.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [qBlocks[i], qBlocks[j]] = [qBlocks[j], qBlocks[i]];
+            }
+            for (let i = 0; i < Math.min(2, qBlocks.length); i++) {
+                qBlocks[i].hasStar = true;
             }
 
             // プレイヤー初期化（小川くん）
@@ -1201,8 +1226,8 @@
                         if (b.type === 'question' && !b.used) {
                             b.used = true;
                             b.bumpY = -10;
-                            // 約10個に1個（確率10%）で星形アイテムが出現
-                            if (Math.random() < 0.1) {
+                            // 1ステージにつき2個のハテナブロックから星形アイテムが出現
+                            if (b.hasStar) {
                                 items.push({
                                     x: b.x + 4,
                                     y: b.y - 34,
