@@ -7,7 +7,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="version" content="14.0">
+    <meta name="version" content="15.0">
     <title>超小川兄弟</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -300,7 +300,7 @@
                 <span class="hidden sm:inline"> / </span>スマホ: 下のボタン（マルチタッチ対応）
             </div>
             <div id="version-label" class="absolute bottom-2 right-3 text-xs sm:text-sm text-white/80 font-bold pointer-events-none" style="text-shadow: 1px 1px 0 #000;">
-                Ver. 14.0
+                Ver. 15.0
             </div>
         </div>
 
@@ -733,9 +733,9 @@
                         return ['G', 'B', '?', 'T'].includes(grid[r][c]);
                     };
 
-                    // 進行度 diff (0: 1-1 〜 24: 5-5) に応じて敵の出現率を徐々に上げる
-                    // 全体的に少なめから始まり、後半に向けて少しずつ難しくなるバランス
-                    const enemySpawnRate = 0.25 + (diff / 24) * 0.55; // 25% 〜 80%
+                    // 進行度 diff (0: 1-1 〜 24: 5-5) に応じて敵の出現率を上げる
+                    // 1-1から少し手応えのある数にし、後半に向けてさらに増えるバランス
+                    const enemySpawnRate = 0.45 + (diff / 24) * 0.45; // 45% 〜 90%
                     const maybeEnemy = (r, col, factor = 1.0) => {
                         if (Math.random() < enemySpawnRate * factor) {
                             setTile(r, col, pickEnemyCode());
@@ -888,8 +888,8 @@
                         }
                     }
 
-                    // 追加の敵をランダムに配置（全体的に少なめ、1-1から5-5に向けて徐々に増加）
-                    const extraEnemyChance = 0.02 + (diff / 24) * 0.07;
+                    // 追加の敵をランダムに配置（1-1から少し増やし、5-5に向けてさらに増加）
+                    const extraEnemyChance = 0.06 + (diff / 24) * 0.09;
                     for (let col = 10; col < cols - 15; col += 3) {
                         if (Math.random() < extraEnemyChance) {
                             const candidates = [];
