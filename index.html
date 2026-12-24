@@ -7,7 +7,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="version" content="12.0">
+    <meta name="version" content="14.0">
     <title>超小川兄弟</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -300,7 +300,7 @@
                 <span class="hidden sm:inline"> / </span>スマホ: 下のボタン（マルチタッチ対応）
             </div>
             <div id="version-label" class="absolute bottom-2 right-3 text-xs sm:text-sm text-white/80 font-bold pointer-events-none" style="text-shadow: 1px 1px 0 #000;">
-                Ver. 12.0
+                Ver. 14.0
             </div>
         </div>
 
@@ -474,6 +474,22 @@
             jumpBuffer: 0,
             dash: false
         };
+
+        // ステージ切替・リトライ・ゲーム開始時に入力状態とボタン表示を完全リセット
+        function resetInputs() {
+            keys.left = false;
+            keys.right = false;
+            keys.down = false;
+            keys.jump = false;
+            keys.jumpPressed = false;
+            keys.jumpBuffer = 0;
+            keys.dash = false;
+            if (typeof btnLeft !== 'undefined' && btnLeft) btnLeft.classList.remove('active');
+            if (typeof btnRight !== 'undefined' && btnRight) btnRight.classList.remove('active');
+            if (typeof btnDown !== 'undefined' && btnDown) btnDown.classList.remove('active');
+            if (typeof btnDash !== 'undefined' && btnDash) btnDash.classList.remove('active');
+            if (typeof btnJump !== 'undefined' && btnJump) btnJump.classList.remove('active');
+        }
 
         // キーボード操作
         window.addEventListener('keydown', (e) => {
@@ -946,6 +962,7 @@
         }
 
         function loadStage(idx, keepBig = false) {
+            resetInputs();
             const wasBig = keepBig && player && player.isBig;
             const stage = STAGES[idx];
             blocks = [];
@@ -1102,6 +1119,7 @@
                     overlayExitBtn.classList.remove('hidden');
                     overlayScreen.classList.remove('hidden');
                 } else {
+                    // 残機が残っている場合は現在のワールド（stageIndex）から再開
                     loadStage(stageIndex, false);
                 }
             }, 1400);
@@ -1185,19 +1203,16 @@
                 }
             }
 
-            // しゃがみ中に「左右＋ジャンプ」を同時押しすると小刻みに移動（ホップ）
-            const isCrouchHop = player.crouching && (keys.left || keys.right) && keys.jump;
+            // しゃがみ中も左右移動＋通常ジャンプが可能（低い姿勢のまま1ブロック分の隙間をジャンプ移動できる）
+            const isCrouchMoving = player.crouching && (!player.onGround || keys.jump);
 
-            if (player.crouching) {
-                if (isCrouchHop) {
-                    const hopSpeed = 2.6;
-                    if (keys.left) {
-                        player.vx = -hopSpeed;
-                        player.facing = -1;
-                    } else if (keys.right) {
-                        player.vx = hopSpeed;
-                        player.facing = 1;
-                    }
+            if (player.crouching && !isCrouchMoving) {
+                if (keys.left) {
+                    player.vx = -2.2;
+                    player.facing = -1;
+                } else if (keys.right) {
+                    player.vx = 2.2;
+                    player.facing = 1;
                 } else {
                     player.vx *= 0.8;
                     if (Math.abs(player.vx) < 0.1) player.vx = 0;
@@ -1216,13 +1231,7 @@
             if (player.vx < -maxSpeed) player.vx = -maxSpeed;
 
             if (keys.jumpBuffer > 0) keys.jumpBuffer--;
-            if (isCrouchHop && player.onGround) {
-                // しゃがみながら小刻みに跳ねて横移動
-                player.vy = -5.8;
-                player.onGround = false;
-                keys.jumpBuffer = 0;
-                sound.jump();
-            } else if ((keys.jumpPressed || keys.jumpBuffer > 0) && player.onGround) {
+            if ((keys.jumpPressed || keys.jumpBuffer > 0) && player.onGround) {
                 player.vy = -14.5;
                 player.onGround = false;
                 keys.jumpBuffer = 0;
