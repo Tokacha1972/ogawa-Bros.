@@ -7,7 +7,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="version" content="17.0">
+    <meta name="version" content="18.0">
     <title>超小川兄弟</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -304,7 +304,7 @@
                 <span class="hidden sm:inline"> / </span>スマホ: 下のボタン（マルチタッチ対応）
             </div>
             <div id="version-label" class="absolute bottom-2 right-3 text-xs sm:text-sm text-white/80 font-bold pointer-events-none" style="text-shadow: 1px 1px 0 #000;">
-                Ver. 17.0
+                Ver. 18.0
             </div>
         </div>
 
@@ -1063,7 +1063,6 @@
                 vy: 0,
                 facing: 1,
                 onGround: false,
-                groundPound: false,
                 animTimer: 0,
                 dead: false,
                 invincible: 0
@@ -1188,16 +1187,6 @@
             const accel = player.onGround ? 0.45 : 0.3;
             const friction = player.onGround ? 0.82 : 0.94;
 
-            // 真上にジャンプして空中にいるときに下ボタンが押されたら勢いよく着地（ヒップドロップ）
-            if (!player.onGround && keys.down && !player.groundPound && Math.abs(player.vx) < 2.2) {
-                player.groundPound = true;
-                player.vy = Math.max(player.vy, 16);
-                player.vx = 0;
-            }
-            if (player.groundPound) {
-                player.vy = 18;
-            }
-
             const wantsCrouch = keys.down && (player.onGround || player.crouching);
             if (wantsCrouch && !player.crouching) {
                 player.y += (player.standH - player.crouchH);
@@ -1259,7 +1248,7 @@
             }
 
             player.vy += gravity;
-            if (!player.groundPound && player.vy > 14) player.vy = 14;
+            if (player.vy > 14) player.vy = 14;
 
             // 横移動 & 衝突判定
             player.x += player.vx;
@@ -1285,45 +1274,9 @@
             for (const b of blocks) {
                 if (rectsOverlap(player, b)) {
                     if (player.vy > 0) {
-                        const wasGroundPound = player.groundPound;
                         player.y = b.y - player.h;
                         player.vy = 0;
                         player.onGround = true;
-                        if (wasGroundPound) {
-                            player.groundPound = false;
-                            spawnParticles(player.x + player.w / 2, b.y, '#e5e7eb', 8);
-                            if (b.type === 'question' && !b.used) {
-                                b.used = true;
-                                b.bumpY = 8;
-                                if (b.hasStar) {
-                                    items.push({
-                                        x: b.x - 12,
-                                        y: b.y - 66,
-                                        w: 64,
-                                        h: 64,
-                                        vx: player.facing >= 0 ? 2.2 : -2.2,
-                                        vy: -6.5,
-                                        type: 'star',
-                                        rot: 0,
-                                        pickupDelay: 27,
-                                        life: 1200,
-                                        active: true
-                                    });
-                                    sound.powerup();
-                                    addFloatingText('★スター出現！', b.x - 18, b.y - 16, '#fde047');
-                                    spawnParticles(b.x + TILE / 2, b.y, '#fef08a', 12);
-                                } else {
-                                    coins++;
-                                    score += 200;
-                                    sound.coin();
-                                    addFloatingText('+200', b.x + 4, b.y - 12, '#fde047');
-                                    spawnParticles(b.x + TILE / 2, b.y, '#fde047', 6);
-                                }
-                                updateHUD();
-                            } else {
-                                sound.bump();
-                            }
-                        }
                     } else if (player.vy < 0) {
                         player.y = b.y + b.h;
                         player.vy = 0;
@@ -1374,9 +1327,6 @@
                 if (b.bumpY < 0) {
                     b.bumpY += 1.5;
                     if (b.bumpY > 0) b.bumpY = 0;
-                } else if (b.bumpY > 0) {
-                    b.bumpY -= 1.5;
-                    if (b.bumpY < 0) b.bumpY = 0;
                 }
             }
 
@@ -2220,7 +2170,7 @@
         /**
          * バージョンチェック & 更新処理 (GitHub Pages / 同階層HTMLの meta[name="version"] を比較)
          */
-        const CURRENT_VERSION = document.querySelector('meta[name="version"]')?.content || '17.0';
+        const CURRENT_VERSION = document.querySelector('meta[name="version"]')?.content || '18.0';
         const updateBtn = document.getElementById('update-btn');
 
         async function checkAppVersion() {
