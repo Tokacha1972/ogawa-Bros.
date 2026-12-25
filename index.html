@@ -7,7 +7,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="version" content="16.0">
+    <meta name="version" content="17.0">
     <title>超小川兄弟</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -284,6 +284,10 @@
 
         <!-- タイトル画面 -->
         <div id="title-screen" class="absolute inset-0 flex flex-col items-center justify-center bg-black/40 z-50 p-4 text-center pointer-events-auto">
+            <!-- バージョン更新ボタン（GitHub上のバージョンと異なる場合に左上に表示） -->
+            <button id="update-btn" class="hidden absolute top-3 left-3 sm:top-4 sm:left-4 z-[60] bg-yellow-400 hover:bg-yellow-300 text-gray-900 border-2 border-white font-bold text-xs sm:text-sm px-3 py-2 rounded-lg shadow-lg cursor-pointer transition pointer-events-auto animate-pulse" style="touch-action: manipulation;">
+                🔄 バージョン更新
+            </button>
             <div class="bg-red-600/95 border-4 border-yellow-300 rounded-xl p-5 sm:p-8 shadow-2xl mb-3 transform -rotate-1">
                 <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-yellow-300 tracking-wider leading-tight" style="text-shadow: 4px 4px 0 #000;">
                     <ruby>超<rt>スーパー</rt></ruby><ruby>小川<rt>おがわ</rt></ruby><ruby>兄弟<rt>ブラザーズ</rt></ruby>
@@ -300,7 +304,7 @@
                 <span class="hidden sm:inline"> / </span>スマホ: 下のボタン（マルチタッチ対応）
             </div>
             <div id="version-label" class="absolute bottom-2 right-3 text-xs sm:text-sm text-white/80 font-bold pointer-events-none" style="text-shadow: 1px 1px 0 #000;">
-                Ver. 16.0
+                Ver. 17.0
             </div>
         </div>
 
@@ -2213,9 +2217,55 @@
             gameState = 'PLAYING';
         });
 
+        /**
+         * バージョンチェック & 更新処理 (GitHub Pages / 同階層HTMLの meta[name="version"] を比較)
+         */
+        const CURRENT_VERSION = document.querySelector('meta[name="version"]')?.content || '17.0';
+        const updateBtn = document.getElementById('update-btn');
+
+        async function checkAppVersion() {
+            // file:// 直開き時は fetch が制限されるためスキップ
+            if (location.protocol === 'file:' || !updateBtn) return;
+            try {
+                const url = `${location.pathname}?t=${Date.now()}`;
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) return;
+                const text = await res.text();
+                const match = text.match(/<meta\s+name=["']version["']\s+content=["']([^"']+)["']/i);
+                const remoteVersion = match ? match[1].trim() : null;
+
+                if (remoteVersion && remoteVersion !== CURRENT_VERSION) {
+                    updateBtn.textContent = `🔄 バージョン更新 (Ver.${remoteVersion})`;
+                    updateBtn.classList.remove('hidden');
+                } else {
+                    updateBtn.classList.add('hidden');
+                }
+            } catch (e) {
+                // オフライン時や通信エラー時はボタンを表示しない
+            }
+        }
+
+        if (updateBtn) {
+            updateBtn.addEventListener('click', () => {
+                sound.init();
+                updateBtn.classList.add('hidden');
+                // キャッシュを回避して最新バージョンを再読み込み
+                if ('caches' in window) {
+                    caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).finally(() => {
+                        const baseUrl = location.origin + location.pathname;
+                        location.replace(`${baseUrl}?v=${Date.now()}`);
+                    });
+                } else {
+                    const baseUrl = location.origin + location.pathname;
+                    location.replace(`${baseUrl}?v=${Date.now()}`);
+                }
+            });
+        }
+
         window.onload = function () {
             loadStage(0, false);
             gameLoop();
+            checkAppVersion();
         };
     </script>
 </body>
